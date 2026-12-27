@@ -1,0 +1,57 @@
+const assert=require('node:assert/strict'),Engine=require('./dist/engine'),Round=require('./dist/round'),X=require('./dist/exam');
+const {scriptsByCase,threadsFor,exposedBy}=require('./dist/briefing');
+for(const ep of ['hotel','theatre','wedding']){
+ const E=Engine.create(ep),R=Round.create(E),variants=new Set();
+ for(let n=0;n<30;n++){
+  const g=R.start('file'+n,'detective',['detective'],['Casual','Standard','Devious'][n%3]);
+  const s=g.s,c=s.case;
+  assert.equal(c.plots.length,1+n%3);
+  for(const id of E.ids){
+   const v=E.view(s,id),d=v.dossier;
+   const index=E.ids.indexOf(id)*(ep==='hotel'?3:1)+E.cast.find(x=>x.id===id).secrets.indexOf(d.secret);
+   variants.add(index);
+   assert(scriptsByCase[ep][index].length===4);
+   assert.equal(!!d.threatened,c.evidence.some(e=>e.kind==='Motive'&&e.related[0]===id));
+   assert.equal(!!d.traces,c.culprit===id);
+   if(d.traces)assert.deepEqual(d.traces,c.evidence.filter(e=>e.link?.part==='observation').map(e=>e.description));
+   assert(!v.evidence.length);assert(!threadsFor(v).length);
+   for(const deal of d.affairs||[])for(const peer of deal.peers){
+    assert(d.relationships.some(x=>[x.a,x.b].includes(peer.id)));
+   }
+  }
+  g.phase=11;R.discuss(g);X.open(E,g);
+  const [a,b]=c.evidence.filter(e=>e.thread?.title===c.plots[0].title).sort((x,y)=>x.thread.step-y.thread.step);
+  const bridge=a.related[1];
+  assert.equal(bridge,b.related[0]);
+  s.actors.detective.inventory.push(a.id);
+  const first=threadsFor(E.view(s,'detective'))[0];
+  assert.equal(first.parts.length,2);assert.equal(first.bridge,bridge);
+  assert(!exposedBy([a],bridge));assert(exposedBy([b],bridge));
+  s.actors[bridge].inventory.push(b.id);
+  const o=X.options(E,g,'detective',bridge).find(o=>o.ref===a.id);
+  const q=X.ask(E,g,'detective',bridge,o.key,'Who else knows?');
+  assert.equal(q.mood,'Furious');assert.equal(q.exhibit,b.id);
+  for(const id of E.ids)assert.deepEqual(threadsFor(E.view(s,id))[0].parts,c.plots[0].plot)
+ }
+ assert.equal(variants.size,scriptsByCase[ep].length);
+ console.log(ep,variants.size,'defenses, private knowledge, linked exhibits and reactions passed')
+}
+// Render client files using only values a seat can see.
+const fs=require('node:fs'),vm=require('node:vm');
+const source=f=>fs.readFileSync('dist/'+f+'.js','utf8');
+const context=vm.createContext({Engine,BaseRound:Round,Exam:X,Season:require('./dist/season'),Stories:require('./dist/stories'),Wedding:require('./dist/wedding'),Packs:{library:()=>({})},document:{getElementById:()=>null,addEventListener(){},body:{classList:{toggle(){}}}}});
+for(const f of ['chapters','tabletop','custom','briefing'])vm.runInContext(source(f),context);
+vm.runInContext(source('play').split('function read(')[0],context);
+for(const ep of ['hotel','theatre','wedding']){
+ vm.runInContext("episodeMode('"+ep+"','Standard')",context);
+ for(const actor of [...Engine.ids,'detective']){
+  context.actor=actor;
+  const [html,isKiller]=vm.runInContext(`g=Round.start("dossier",actor);[dossier(),g.s.case.culprit===actor]`,context);
+  assert(!html.includes('undefined'));
+  assert.equal(html.includes('How you killed them'),isKiller);
+  if(actor!=='detective')assert(html.includes(ep+'-cast.webp'))
+ }
+ const html=vm.runInContext(`g.phase=11;g.s.actors.detective.inventory=g.s.case.evidence.map(e=>e.id);paperTrail(E.view(g.s,'detective'))`,context);
+ assert(html.includes('Question about this letter'))
+}
+console.log('21 role screens and three linked evidence panels passed')

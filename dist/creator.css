@@ -1,0 +1,23 @@
+body{height:auto;overflow:auto;background:#081423}
+#studio{width:min(1100px,95%);margin:3vh auto;background:#091627f7;border:1px solid var(--line);padding:clamp(12px,3vw,36px)}
+header{text-align:center;padding-bottom:20px}
+header h2{font:36px Georgia;margin:2px;color:var(--gold)}
+.workspace{display:grid;grid-template-columns:210px 1fr;gap:25px}
+.workspace>*{min-width:0}
+aside{border-right:1px solid var(--line);padding-right:18px}
+aside button{width:100%;margin-top:9px;overflow-wrap:anywhere;padding:9px}
+#editor{min-height:340px;padding-block:15px}
+#editor .grid{margin:0;gap:0 14px}
+#editor input,#editor textarea,#editor select{width:100%;min-width:0;max-width:100%;padding:8px;font-size:17px}
+#editor textarea{min-height:80px}
+#editor label{letter-spacing:.05em;font-size:14px}
+#editor .roomGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#editor .roomGrid button{padding:9px;min-width:0;overflow-wrap:anywhere}
+#editor .portraits button{padding:5px}
+#editor .portraits{gap:5px}
+#studio button.on{background:#803542;color:#fff1d5}
+#studio footer{position:sticky;bottom:0;background:#0b192c;padding:12px 0;border-top:1px solid var(--line)}
+#status{color:var(--gold);margin-bottom:7px}
+#file{display:none}
+#studio .muted{font-size:15px}
+@media(max-width:760px){.workspace{display:block}aside{border:0;padding:0}aside button{width:auto;margin:5px}#studio button,#studio a{font-size:15px;padding:7px}#studio footer{position:static}header h2{font-size:24px}}

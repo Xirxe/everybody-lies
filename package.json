@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"start":"node preview.mjs --persist","dev":"node preview.mjs","build":"node build.cjs","test":"node build.cjs && node briefing-test.cjs && node exam-test.cjs && node rooms-test.mjs && node test.js && node season-test.cjs && node pack-test.cjs"}}
