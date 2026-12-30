@@ -26,7 +26,9 @@ if(!SeasonData.order.includes(level))throw Error("Unknown difficulty");
 const victim=pack?pack.victim:stage?"Laurent":"Victor";
 seed=String(seed);const r=rng(seed),pick=a=>a[Math.floor(r()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const culprit=pick(ids), order=shuffle(ids), deathRoom=pack?site[pack.scene]:stage?"Main stage":pick(["Owner’s study","Dining room","Conservatory"]), incident=pick(["a fatal confrontation","a deliberate fatal attack","a fatal struggle"]);
-const secrets=Object.fromEntries(suspects.map(p=>[p.id,pick(p.secrets)]));
+const book=episode==='hotel'&&!pack?(typeof module==='object'?require('./victor'):Victor):null;
+const scenario=book?.cast(seed,rng);
+const secrets=Object.fromEntries(suspects.map((p,i)=>[p.id,scenario?p.secrets[scenario.variants[i]]:pick(p.secrets)]));
 const relationships=[],events=[],evidence=[],witnesses=[];const codeMap=Object.fromEntries(shuffle(ids).map((id,i)=>[id,["RAVEN","IVY","MOON","LARK","ONYX","ASH"][i]]));
 const slots={}; const addEvent=(slot,room,actors,description)=>{const e={id:"T"+String(events.length+1).padStart(2,"0"),slot,time:times[slot],room,actors,description};events.push(e);return e};
 const put=(title,room,description,eventId,kind,facts=[],related=[])=>{const occupied=evidence.filter(e=>e.room===room).map(e=>e.object);const free=rooms[room].filter(o=>!occupied.includes(o));const object=pick(free.length?free:rooms[room]);const e={id:"E"+String(evidence.length+1).padStart(2,"0"),title,room,object,description,eventId,kind,facts,related};evidence.push(e);return e};
@@ -44,7 +46,7 @@ addEvent(4,deathRoom,["detective"],"The detective arrives after the death is rep
 events.sort((a,b)=>a.slot-b.slot||a.id.localeCompare(b.id));
 const dossiers={};
 for(const p of cast){const id=p.id,isC=id===culprit;dossiers[id]={id,role:isC?"Murderer":id==="detective"?"Investigator":"Innocent",secret:secrets[id]||"No private scandal.",background:id==="detective"?"You arrived after the incident. Establish the truth.":isC?motive:victim+" knew about "+secrets[id]+".",timeline:events.filter(e=>e.actors.includes(id)).map(e=>({id:e.id,slot:e.slot,time:e.time,room:e.room,description:e.description})),knowledge:witnesses.filter(w=>w.actor===id).map(w=>({...w})),relationships:relationships.filter(e=>e.a===id||e.b===id),objectives:isC?["Avoid conviction","Keep your secret out of the public record"]:id==="detective"?["Identify the responsible party","Establish the motive"]:["Identify the responsible party","Protect your private secret"]};}
-return SeasonData.build({seed,culprit,motive,incident,deathRoom,events,evidence,relationships,witnesses,dossiers},{ids,name,rooms,stage,level,rng,pack,episode,weddingPlots:pack?.base==='wedding'?(typeof module==='object'?require('./wedding'):Wedding).plots:null});
+return SeasonData.build({seed,culprit,motive,incident,deathRoom,events,evidence,relationships,witnesses,dossiers},{scenario,book,ids,name,rooms,stage,level,rng,pack,episode,weddingPlots:pack?.base==='wedding'?(typeof module==='object'?require('./wedding'):Wedding).plots:null});
 }
 function solve(evidence){const facts=evidence.flatMap(x=>x.facts||[]),crime=facts.find(f=>f.type==="crime"),code=facts.find(f=>f.type==="code"),reg=facts.find(f=>f.type==="registry");let candidates=[...ids];
 for(const zone of ['trace','sighting']){

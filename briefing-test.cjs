@@ -2,10 +2,10 @@ const assert=require('node:assert/strict'),Engine=require('./dist/engine'),Round
 const {scriptsByCase,threadsFor,exposedBy}=require('./dist/briefing');
 for(const ep of ['hotel','theatre','wedding']){
  const E=Engine.create(ep),R=Round.create(E),variants=new Set();
- for(let n=0;n<30;n++){
+ for(let n=0;n<100;n++){
   const g=R.start('file'+n,'detective',['detective'],['Casual','Standard','Devious'][n%3]);
   const s=g.s,c=s.case;
-  assert.equal(c.plots.length,1+n%3);
+  assert.equal(c.plots.length,Math.min(2,1+n%3));
   for(const id of E.ids){
    const v=E.view(s,id),d=v.dossier;
    const index=E.ids.indexOf(id)*(ep==='hotel'?3:1)+E.cast.find(x=>x.id===id).secrets.indexOf(d.secret);
@@ -39,8 +39,8 @@ for(const ep of ['hotel','theatre','wedding']){
 // Render client files using only values a seat can see.
 const fs=require('node:fs'),vm=require('node:vm');
 const source=f=>fs.readFileSync('dist/'+f+'.js','utf8');
-const context=vm.createContext({Engine,BaseRound:Round,Exam:X,Season:require('./dist/season'),Stories:require('./dist/stories'),Wedding:require('./dist/wedding'),Packs:{library:()=>({})},document:{getElementById:()=>null,addEventListener(){},body:{classList:{toggle(){}}}}});
-for(const f of ['chapters','tabletop','custom','briefing'])vm.runInContext(source(f),context);
+const context=vm.createContext({Victor:require('./dist/victor'),Engine,BaseRound:Round,Exam:X,Season:require('./dist/season'),Stories:require('./dist/stories'),Wedding:require('./dist/wedding'),Packs:{library:()=>({})},document:{getElementById:()=>null,addEventListener(){},body:{classList:{toggle(){}}}}});
+for(const f of ['chapters','tabletop','custom','briefing','web'])vm.runInContext(source(f),context);
 vm.runInContext(source('play').split('function read(')[0],context);
 for(const ep of ['hotel','theatre','wedding']){
  vm.runInContext("episodeMode('"+ep+"','Standard')",context);
@@ -55,3 +55,14 @@ for(const ep of ['hotel','theatre','wedding']){
  assert(html.includes('Question about this letter'))
 }
 console.log('21 role screens and three linked evidence panels passed')
+context.Ties=require('./dist/ties');
+for(const ep of ['hotel','theatre','wedding']){
+ const [mine,pub,truth]=vm.runInContext(`episodeMode("${ep}","Devious");g=Round.start("web","eleanor");g.phase=10;WebBoard.reset();
+ Ties.update(E,g,g.player,{op:'save',a:'julian',b:'eleanor',refs:[],text:'Private <note>',type:'Alliance'});
+ [WebBoard.sheet(),Ties.graph(E,g,"public"),(g.phase=15,WebBoard.sheet(true))]`,context);
+ assert(mine.includes('Private &lt;note&gt;'));
+ assert(!pub.some(l=>l.n));
+ assert(truth.includes('Truth board')&&!truth.includes('Private &lt;note&gt;'));
+ assert.equal((truth.match(/data-person=/g)||[]).length,7);
+}
+console.log('Three private and truth board layouts passed');

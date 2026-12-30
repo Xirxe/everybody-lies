@@ -2,7 +2,7 @@
 // Portrait indexes are zero-based, read left to right across the cast sheet.
 const settings={
  hotel:{faces:[0,1,2,3,4,5,14],victim:6,caption:'New Year’s Eve · 1934',
- synopsis:'Snow has closed the mountain road. At 9:30, hotelier Victor Blackwood dies before he can make his announcement. Six dinner guests remain. Can a photograph put one of them in the right place at the wrong time?',
+ synopsis:Victor.preview,
  plan:[0,6,1,2,7,5,3,8,4],icons:['bed','bed','key','pot','piano','flower','desk','bell','plate']},
  theatre:{faces:[8,9,10,11,12,13,14],victim:7,caption:'Opening night · 9:30 PM',
  synopsis:'The audience applauds for seven minutes. Laurent Marot never gets up for his bow. Six suspects wore masks tonight. Can you work out who was actually inside the costume the usher saw?',

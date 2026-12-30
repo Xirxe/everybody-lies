@@ -209,7 +209,7 @@ Edgar’s briefing|埃德加的说明
 Everyone has something to hide.|人人有鬼。
 `);
 function aligned(keys,values){const arr=values.split('|');keys.forEach((x,i)=>{if(arr[i])words.set(x,arr[i])})}
-aligned(Object.values(levelText),'两条线索链各需两件证据。墨墨会指出具体物件。含一条支线。|名单交叉重叠，每条线索链需三至四件证据。含两条支线。|每条线索链需四件证据，记录有改动。墨墨只提示房间和物件的开头。含三条支线。');
+aligned(Object.values(levelText),'两条线索链各需两件证据。墨墨会指出具体物件。含一条支线。|名单交叉重叠，每条线索链需三至四件证据。含两条支线。|每条线索链需四件证据，记录有改动。墨墨只提示房间和物件的开头。含两条支线，每条涉及两封信。');
 aligned([settings.hotel.caption,settings.theatre.caption,settings.hotel.synopsis,settings.theatre.synopsis],'1934 年除夕夜|首演之夜 · 晚上九点半|大雪封山。晚上九点半，酒店老板维克托·布莱克伍德还没来得及宣布一件事便遇害了。六位宾客仍在场。一张照片能否证明谁在错误的时间出现在了正确的地点？|观众足足鼓掌七分钟，洛朗·马罗却再也没有起身谢幕。当晚六名嫌疑人都戴着面具。引座员看到的那身戏服里究竟是谁？');
 aligned(hostLines.flat(),'未解之谜协会|午夜前的几句话|一只穿着酒红马甲的乌鸦看了看怀表。一只黑猫检查了你的口袋。|“啊，你终于来了。我还以为你被谋杀了呢。那可就太不方便了。”|埃德加 · 主持人|347 次调查|“我叫埃德加。我主持过三百四十七次调查，成绩无可挑剔——”|黑猫把账本推下桌。破案记录分成了两栏，写着「墨墨」的那栏明显长得多。|墨墨 · 侦探助理|猫赢了一局|“这是墨墨。没头绪时就问她去哪里搜。如果她给你一把钥匙，记得数数手指。”|墨墨把一把铜钥匙丢到你脚边。钥匙与桌上那张褪色照片刻着同一天的日期。四十年前的今天。|埃德加 · 游戏规则|凶手就在你们之中|“每个人都有秘密。读好档案，仔细搜证，在笔记里关联线索。推理结果可以自己保留。”|“如果你的档案说你就是凶手，麻烦装出惊讶的样子。”');
 aligned(intro.flat(),'1934 年 12 月 31 日|白鸦酒店|每年冬天维克托都会请六个人吃饭。每年冬天都有人威胁要剥夺朱利安的继承权。|山路被六英尺厚的雪封住了。遗憾的是，晚宴照常举行。|埃德加 · 主持人|敬死者一杯|九点半，维克托死了。当时有一名嫌疑人和他在一起。十点，侦探抵达。|“我是埃德加。作为唯一拥有正常怀表的员工，我将主持调查。”|墨墨 · 调查助理|一点小麻烦|黑猫把一把黄铜钥匙丢进你的香槟。|“这是墨墨。卡住时就向她求助。她对证据嗅觉灵敏，完全不尊重上锁的抽屉。”');
@@ -494,10 +494,112 @@ Ask them why my name is on that letter.|去问问对方，为什么信里会有�
 We both had a reason to keep quiet.|我们各有难言之隐。
 Enough! I received a threat. Why does that make me a killer?|够了！收到威胁信就说明我是凶手吗？
 `);
+pairs(`
+Threats, alibis and disputed locations appear as you uncover them.|这里会显示你发现的威胁、不在场证明及地点矛盾。
+Connections|关系板
+My relationships|我的关系
+My board|我的关系板
+Public board|公共关系板
+Truth board|真相关系板
+Filter connections|筛选关系
+All types|全部类型
+All connections|全部关系
+Focus|聚焦人物
+Murder|凶案
+Hostility|敌意
+Family|亲属
+Business|工作与金钱
+Romance|感情
+Alliance|同盟
+Unknown|未明
+Ally|盟友
+Liability|隐患
+Leverage|把柄
+Attachment|牵挂
+They knew your secret.|对方知道你的秘密。
+They know about|对方知道你的事
+You know about|你知道对方的事
+They challenged you in public.|对方曾公开质疑你。
+I trusted them with my secret. I need them to stay quiet.|我把秘密告诉了对方。现在我得让对方保持沉默。
+I told them too much. They could trade my secret for an alibi.|我说得太多了。对方可能用我的秘密换取不在场证明。
+They trusted me. I intend to protect them unless they turn on me.|对方信任我。只要不背叛我，我就会保护对方。
+Their confession buys me a bargaining chip. I will use it if cornered.|对方的坦白是我的筹码。被逼到绝境时我会用上它。
+Kit was supposed to end our marriage. He can ruin the wedding.|基特本该解除我们的婚姻。他能毁掉这场婚礼。
+Violet thinks I signed the papers. I need her to keep believing it.|薇奥莱特以为我签过字。我得让她继续相信。
+I trust my oldest friend to protect my daughter’s privacy.|我相信老友会保护女儿的隐私。
+I sold the photograph. If Lenora finds out, I lose my oldest friend.|我卖掉了照片。如果莱诺拉知道了，我就会失去最久的朋友。
+You came after me. Now explain your own letter.|你竟然质疑我。先解释一下你自己的信吧。
+Still married|婚姻仍有效
+Old friends|老朋友
+Spouses|夫妻
+Father and son|父子
+Runs the household|管理家务
+Runs the kitchen|掌管厨房
+Under contract|演出合约
+Family physician|家庭医生
+Co-stars|同台主演
+Directs the company|执导剧团
+Designs the costumes|设计戏服
+Writing partners|合作编剧
+Financial backer|出资人
+Engaged|订婚
+Best man|伴郎
+First marriage|原配
+Mother and son|母子
+Supplied the rings|提供婚戒
+Photographer|摄影师
+On the guest list|受邀宾客
+Blackwood household|布莱克伍德一家
+Actress and director|演员与导演
+Bride and best man|新娘与伴郎
+Written threat|书面威胁
+Knew my secret|知道我的秘密
+Shared secret|共同秘密
+Mistaken suspicion|错误猜测
+Unverified suspicion|未经证实的猜测
+Public challenge|公开质疑
+Shared theory|公开推测
+Personal theory|私人推测
+Focus on board|查看关系
+Documents exposing a secret|揭露秘密的文件
+Clear suspicion|取消怀疑
+Mark suspicious|标为可疑
+New theory|新建推测
+No known links here.|暂无已知关系。
+Shoo Ink|赶走墨墨
+Solid lines show known ties. Dashes show claims and theories.|实线代表已知关系，虚线代表说法与推测。
+Drag between photos or choose New theory. Your pins stay private until shared.|拖动照片连线或选择新建推测。分享前仅你可见。
+Edit|编辑
+Restore|恢复
+Cross out|划掉
+Share theory|分享推测
+Update public copy|更新公开副本
+Withdraw|撤回
+Delete|删除
+Back to links|返回关系列表
+Unpublished|未公开
+Private notes|私人笔记
+Connect two people|关联两人
+From|起点
+To|终点
+Connection type|关系类型
+Your theory|你的推测
+Attach up to four clues|最多附加四条线索
+Save privately|仅自己可见
+Choose two different people.|请选择两个不同的人。
+Choose up to four clues.|最多选择四条线索。
+Publish or detach private evidence before sharing this theory.|请先公开或移除私人证据，再分享推测。
+Publish to the table?|向全桌公开？
+Everyone will see this copy. Private edits stay private.|所有人都能看到这个副本。之后的私人修改不会自动公开。
+Publish theory|公开推测
+Delete this private note?|删除这条私人笔记？
+`);
+for(const [en,cn] of Victor.words)words.set(en,cn);
 for(const [en,cn] of [...words]){
  if(en.startsWith('a ')||en.startsWith('an '))words.set(en[0].toUpperCase()+en.slice(1),cn)
 }
 const templates=[
+ [/A torn envelope caught in Victor’s hand smells of (.+?)\. Each guest carried one personalised stationery set\./g,'维克托手中的破信封有$1香味。每人都随身带着一套定制信笺。'],
  [/A rehearsal photo taken at 9:30 PM shows (.+?) here — (.+?)\./g,'晚上九点半的彩排照片显示，$1当时位于$2。'],
  [/^Turn (\d+) of (\d+)$/,'回合 $1 / $2'],
  [/(.+?) caught a strip of (\w+) ribbon in his fist as the attacker struck\. Each guest wore a wrist ribbon\./g,'遇袭时，$1手中攥住了一截$2色腕带。每位来宾都戴了腕带。'],

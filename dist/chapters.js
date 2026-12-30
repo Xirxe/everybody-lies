@@ -1,12 +1,12 @@
 'use strict';
 const episodes={
- hotel:{title:'The Last Guest',place:'White Raven Hotel',line:'A winter dinner, a dead hotelier and a photograph taken at the wrong hour.',focus:'Timed portraits & stationery',victim:'Victor Blackwood',stars:'★☆☆'},
+ hotel:{title:'The Last Guest',place:'White Raven Hotel',line:Victor.card,focus:Victor.focus,victim:'Victor Blackwood',stars:'★☆☆'},
  theatre:{title:'A Performance to Die For',place:'Grand Aurelia Theatre',line:'Seven minutes of applause. Six masked performers. One death that wasn’t in the script.',focus:'Costume swaps & mistaken identity',victim:'Laurent Marot',stars:'★★☆'}
 };
 const levelText={
  Casual:'Two clues per trail. Ink points to exact objects. One side story.',
  Standard:'Overlapping groups and three or four clues per trail. Two side stories.',
- Devious:'Four clues per trail, altered records and three side stories. Ink gives only the room and first two letters.'
+ Devious:'Four clues per trail, altered records and two separate side stories. Ink gives only the room and first two letters.'
 };
 let episode='hotel',difficulty='Standard',picked=[],hostStep=0,afterHost;
 function episodeMode(ep,level){

@@ -20,7 +20,7 @@ function domain(ep,pack){
  if(!g)return base;
  const v=E.view(g.s,id),end=g.phase===15;
  const actors=Object.fromEntries(ids.map(x=>[x,x===id?g.s.actors[x]:{controller:g.s.actors[x].controller}]));
- const s={actors,register:g.s.register,case:end?g.s.case:{episode:r.episode,level:r.level,deathRoom:g.s.case.deathRoom,dossiers:{[id]:v.dossier},evidence:v.evidence},publicEvidence:v.publicEvidence,testimony:v.testimony,challenges:v.challenges,chat:[],revision:v.revision};
+ const s={actors,posts:g.s.posts||[],register:g.s.register,case:end?g.s.case:{episode:r.episode,level:r.level,deathRoom:g.s.case.deathRoom,dossiers:{[id]:v.dossier},evidence:v.evidence},publicEvidence:v.publicEvidence,testimony:v.testimony,challenges:v.challenges,chat:[],revision:v.revision};
  return {...base,game:{online:true,s,player:id,humans:g.humans,phase:g.phase,suspicion:g.suspicion,log:g.log.filter(x=>x.id===id||x.recipient===id||x.recipient==='all'),votes:end?g.votes:g.votes.map(x=>({top:x.top})),...r.screen[id]}}
 }
 function finish(r){
@@ -72,6 +72,7 @@ function action(r,id,b){
  check(g.phase>=10&&g.phase<=13);
  const search=!!R.limits[g.phase];
  switch(op){
+ case 'board':check(arg&&typeof arg==='object');Ties.update(E,g,id,arg);break;
  case 'room':check(search&&Object.keys(E.rooms).includes(arg));E.act(s,id,{type:'move',room:arg});ui.last=[];ui.empty=false;break;
  case 'object':check(search&&R.search(g,s.actors[id].room,arg),'Search unavailable');ui.last=g.last;ui.empty=!g.last.length;ui.hint='';break;
  case 'hint':check(search);ui.hint=R.left(g)?R.hint(g):'Ink is off duty until the next search.';break;

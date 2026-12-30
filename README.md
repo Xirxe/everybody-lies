@@ -71,3 +71,19 @@ Each player can issue two public challenges per discussion. Choose a guest and a
 Human guests type their own testimony and replies. Reply before ending the discussion. Replies are free. Players who have finished can no longer receive challenges. Ask in chat opens ordinary table chat.
 
 The shared exam.js rules compare photographs and timed entries with explicit room claims. NPCs respond to the chosen topic and evidence. Players interpret free text themselves. A lie can hide a scandal unrelated to the murder.
+
+## The string board
+
+Start a fresh case to generate individual attitudes. In Connections, click a portrait to isolate a guest, then a string or link row to see its sources. Murder filters to threats, alibis, disputed locations and related suspicions. Solid lines are known connections. Dashed lines include challenges and player interpretations. The final Truth board uncovers both sides of each relationship.
+
+Drag between two photos or choose New theory. A personal note can have up to four known exhibits. You can mark a suspect, cross out or edit a note and publish a copy to the table. Only public exhibits can be attached to a published theory. Editing or crossing out the original does not change a published copy. Update or withdraw that copy separately. In online rooms the server saves private pins on the owning seat. Solo saves contain the whole game.
+
+Each suspect has two confidential meetings and at most one three-person side story. Casual has one story. Standard and Devious have two. The most difficult rules still require corrections to the physical trails. Loyalties steer questions, disclosure and votes. A confidant who is attacked may retaliate with evidence in their possession. A theory never counts as proof.
+
+## The Last Guest
+
+Start a fresh hotel case to see the revised invitation and dossier. Existing saves keep their generated evidence. Replaying an older seed in the new generator can give different evidence.
+
+Edit dist/victor.js for bilingual speeches, eligible scandals in seat order, related subplots and the physical traces for dinner and the conservatory. The study uses the portrait clock in dist/season.js. All rooms also have a stationery trail. The speech explains the stakes and is optional for deduction. Only the murderer receives the private reconstruction before the verdict.
+
+Run node victor-test.cjs to check the 72 combinations of four announcements, three scenes and six culprits on each difficulty. Run npm test for the full suite.

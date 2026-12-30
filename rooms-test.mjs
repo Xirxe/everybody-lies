@@ -26,6 +26,18 @@ for(let number=2;number<=7;number++){
  assert.deepEqual(Object.keys(v.game.s.case.dossiers),[v.id]);assert(!v.game.s.case.culprit);assert(!v.game.s.case.seed)
  }
  await ready();
+ const board=arg=>post(a,'board',{arg});
+ const note={op:'save',a:'julian',b:'victor',type:'Business',text:'PRIVATE: 生日 <b>',refs:[]};
+ await board(note);await board({op:'flag',a:'julian'});
+ assert(!JSON.stringify(await post(b,'sync')).includes('PRIVATE:'));
+ await assert.rejects(post(b,'board',{arg:{op:'publish',id:1}}));
+ await assert.rejects(board({...note,refs:['undiscovered']}));
+ await board({op:'publish',id:1});
+ assert.equal((await post(b,'sync')).game.s.posts[0].text,note.text);
+ await board({...note,id:1,text:'revised'});
+ assert.equal((await post(b,'sync')).game.s.posts[0].text,note.text);
+ await board({op:'withdraw',id:1});
+ assert.equal((await post(b,'sync')).game.s.posts.length,0);
  const hint=(await post(a,'hint')).game.hint;
  const rooms=(await import('./dist/engine.js')).default.create(episode).rooms;
  const [r,o]=Object.entries(rooms).flatMap(([r,os])=>os.map(o=>[r,o])).find(([r,o])=>hint.includes(o.toLowerCase()+' in the '+r+'.')||hint.includes('the '+r+'. The hiding place begins with “'+o.slice(0,2)));

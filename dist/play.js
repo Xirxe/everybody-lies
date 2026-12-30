@@ -12,7 +12,7 @@ function read(k){try{return localStorage.getItem(k)}catch{return null}}
 function write(k,v){try{localStorage.setItem(k,v)}catch{}}
 function save(){if(g.online)return;write(key,JSON.stringify(g))}
 function draw(html,cls='scene'){game.innerHTML='<section class="'+cls+'">'+html+'</section>';window.scrollTo(0,0)}
-function popup(html){modal.innerHTML=html+'<div class="actions">'+btn('Close','close')+'</div>';modal.showModal()}
+function popup(html){modal.classList.remove('wideWeb');modal.innerHTML=html+'<div class="actions">'+btn('Close','close')+'</div>';modal.showModal()}
 $('snow').innerHTML=join(Array.from({length:65},()=>{let size=Math.random()*3+1;return '<i style="width:'+size+'px;height:'+size+'px;left:'+Math.random()*100+'%;animation-duration:'+(8+Math.random()*13)+'s;animation-delay:-'+Math.random()*18+'s"></i>'}));
 function motion(){still=read('raven.still')==='yes';document.body.classList.toggle('still',still)}
 motion();
@@ -25,7 +25,7 @@ function setup(){
  draw(title('Season one · Solo play',episodes[episode].title)+'<div class="grid"><div>'+brief(episode)+castRow()+'</div><div>'+levels()+'<label for="role">Your role</label><select id="role">'+opt('detective','The Detective')+opt('random','Random suspect')+join(E.cast.slice(0,6).map(p=>opt(p.id,p.name+' · '+p.role)))+'</select><label for="seed">Case seed · optional</label><input id="seed" maxlength="60" placeholder="Leave blank for a fresh mystery"><p class="muted">Unclaimed roles become NPCs. Starting replaces your local save.</p><div class="row actions">'+btn('Cases','cases')+gold('Check in','start')+'</div></div></div>','board')
 }
 const intro=[
-['December 31, 1934','White Raven Hotel','Every winter Victor Blackwood invites six people to dinner. Every winter someone threatens to disinherit Julian.','The mountain road is buried under six feet of snow. Dinner, regrettably, went ahead.'],
+['December 31, 1934','White Raven Hotel',Victor.opening,Victor.end],
 ['Edgar · Master of ceremonies','A toast to the deceased','At half past nine, Victor died. One of our six suspects was with him when it happened. By ten, the detective had arrived.','I’m Edgar. I shall be conducting the inquiry, as the only member of staff with a functioning pocket watch.'],
 ['Ink · Assistant investigator','A small complication','A black cat drops a brass room key into your champagne.','“That’s Ink,” says Edgar. “If you’re stuck, ask her for a hint. She has an excellent nose for evidence and no respect for locked drawers.”']
 ];
@@ -168,9 +168,9 @@ function boardAction(n,next){
 const phases=['First search','Group discussion','Second search','Final confrontation','Secret ballot'];
 function board(){
  const v=E.view(g.s,g.player),n=g.phase-10,searching=n===0||n===2;
- const available=[...(searching?['Search']:[]),...(n?['Statements']:[]),...(g.suspicion?['Suspicion']:[]),'Evidence','Dossier'];
+ const available=[...(searching?['Search']:[]),...(n?['Statements']:[]),...(g.suspicion?['Suspicion']:[]),'Evidence','Connections','Dossier'];
  if(!available.includes(tab))tab=available[0];
- const content=tab==='Suspicion'?suspicionReport():tab==='Search'?investigation(v):tab==='Dossier'?dossier():tab==='Statements'?hearing(v):notebook(v);
+ const content=tab==='Suspicion'?suspicionReport():tab==='Search'?investigation(v):tab==='Dossier'?dossier():tab==='Statements'?hearing(v):tab==='Connections'?WebBoard.sheet():notebook(v);
  const remaining=Round.left(g),log=visibleLog(),news=log.at(-1);
  const next=g.online?'Ready':g.turn+1<g.humans.length?'End turn':n===3?'Open ballot':phases[n+1];
  draw('<header><div class="row between"><small>'+v.identity.name+' · '+phases[n]+' · '+difficulty+'</small>'+(g.online?tableControls():btn('Save & exit','home','compact'))+'</div><div class="row tabs">'+join(available.map(t=>btn(t+(t==='Evidence'?' ('+v.evidence.length+')':''),'tab:'+t,t===tab?'on compact':'compact')))+btn('Quick file','pocket','compact')+btn('Rules','help','compact')+'</div></header><div class="pane">'+content+'</div><footer><div class="news">'+(news?btn(credit(news),'tab:Evidence','newslink'):'<span class="muted">Shared clues will appear here.</span>')+'</div><div class="row between"><strong>'+(searching?remaining+' / '+Round.limits[g.phase]+' searches left':g.online?readyCount():'Turn '+(g.turn+1)+' of '+g.humans.length)+'</strong>'+boardAction(n,next)+'</div></footer>','board play')
@@ -181,7 +181,7 @@ function curtain(){
 function nextTurn(pick){Round.advance(g,pick);tab=g.phase===12&&g.suspicion?'Suspicion':g.phase===10||g.phase===12?'Search':'Statements';render()}
 function ballot(){
  const options=g.votes.length?g.votes[0].top:E.ids;
- draw(title('Final accusation · '+E.name(g.player),g.votes.length?'A tie. Naturally.':'Who killed '+episodes[episode].victim+'?')+'<p>Choose one suspect. The cast votes using what each person knows. Your choice is final.</p><div class="stack actions">'+join(options.map(x=>'<button data-do="vote:'+x+'">'+face(x)+E.name(x)+'</button>'))+'</div>'+btn('Quick file','pocket','compact')+(g.votes.length?'':btn('Review evidence','review')))
+ draw(title('Final accusation · '+E.name(g.player),g.votes.length?'A tie. Naturally.':'Who killed '+episodes[episode].victim+'?')+'<p>Choose one suspect. The cast votes using what each person knows. Your choice is final.</p><div class="stack actions">'+join(options.map(x=>'<button data-do="vote:'+x+'">'+face(x)+E.name(x)+'</button>'))+'</div>'+btn('Quick file','pocket','compact')+btn('Connections','web:reveal')+(g.votes.length?'':btn('Review evidence','review')))
 }
 function results(){
  const {s,player}=g,c=s.case,r=g.votes.at(-1),caught=r.top.length===1&&r.top[0]===c.culprit;
@@ -190,12 +190,13 @@ function results(){
  const source=c.relationships.find(x=>x.b===id)?.a;
  return '<p><b>'+E.name(id)+'</b> · '+(id===c.culprit?(caught?'Caught':'Escaped'):g.votes[0].ballots.find(b=>b.id===id).pick===c.culprit?'Correct accusation':'Incorrect accusation')+(id==='detective'?'':exposed?' · Scandal exposed':' · Secret kept')+(source?' · '+E.name(source)+' · '+(exposedBy(docs,source)?'Confidence broken':'Confidence kept'):'')+'</p>'
  });
- draw(title('Case closed · '+h(c.seed),caught?'The culprit is caught.':'The culprit walks free.')+say('Edgar',caught?'A sound deduction. Ink, return the silverware.':'A fascinating demonstration of collective incompetence.')+'<div class="grid"><div><h3>The truth</h3><p>'+E.name(c.culprit)+' killed '+episodes[episode].victim+' in the '+c.deathRoom+' at 9:30 PM. '+c.motive+'</p>'+(c.routes?join(c.routes.map(x=>say(x.title,h(x.text))))+say('A mistaken witness',E.name(c.mistake.witness)+' suspected '+E.name(c.mistake.guess)+'. '+h(c.mistake.report))+join(c.plots.map(x=>say(x.title,h(x.plot.join(' '))))):'<p>The entry code was '+c.codeMap[c.culprit]+'.</p>')+(g.suspicion?suspicionReport(true):'')+'<hr><h3>Player outcomes</h3>'+join(outcomes)+'</div><div>'+join(g.votes.map((vote,i)=>'<h3>'+(i?'Runoff':'Ballots')+'</h3>'+join(vote.ballots.map(b=>'<div>'+E.name(b.id)+' voted for '+E.name(b.pick)+'</div>'))))+'</div></div><hr><details><summary>Everyone’s little secrets</summary>'+join(c.relationships.map(e=>'<p>'+e.description+'</p>'))+'</details><div class="row actions">'+gold('Another case','setup')+btn('Main menu','home')+'</div>','board')
+ draw(title('Case closed · '+h(c.seed),caught?'The culprit is caught.':'The culprit walks free.')+say('Edgar',caught?'A sound deduction. Ink, return the silverware.':'A fascinating demonstration of collective incompetence.')+(c.midnight?say(h(c.midnight.title),h(c.midnight.speech)):'')+'<div class="actions">'+gold('Truth board','web:reveal')+'</div><div class="grid"><div><h3>The truth</h3><p>'+E.name(c.culprit)+' killed '+episodes[episode].victim+' in the '+c.deathRoom+' at 9:30 PM. '+c.motive+'</p>'+(c.routes?join(c.routes.map(x=>say(x.title,h(x.text))))+say('A mistaken witness',E.name(c.mistake.witness)+' suspected '+E.name(c.mistake.guess)+'. '+h(c.mistake.report))+join(c.plots.map(x=>say(x.title,h(x.plot.join(' '))))):'<p>The entry code was '+c.codeMap[c.culprit]+'.</p>')+(g.suspicion?suspicionReport(true):'')+'<hr><h3>Player outcomes</h3>'+join(outcomes)+'</div><div>'+join(g.votes.map((vote,i)=>'<h3>'+(i?'Runoff':'Ballots')+'</h3>'+join(vote.ballots.map(b=>'<div>'+E.name(b.id)+' voted for '+E.name(b.pick)+'</div>'))))+'</div></div><hr><details><summary>Everyone’s little secrets</summary>'+join(c.relationships.map(e=>'<p>'+e.description+'</p>'))+'</details><div class="row actions">'+gold('Another case','setup')+btn('Main menu','home')+'</div>','board')
 }
 function render(){save();if(g.curtain)return curtain();if(g.phase<9)prelude();else if(g.phase===9)draw('<div class="pane">'+dossier()+'</div>'+'<div class="row actions">'+btn('How to play','help')+gold(g.turn+1<g.humans.length?'Pass device':'Start investigation','next')+'</div>','scene file');else if(g.phase<14)board();else if(g.phase===14)ballot();else results()}
 document.addEventListener('click',event=>{
  const el=event.target.closest('[data-do]');if(!el)return;
  const [a,b]=el.dataset.do.split(':');
+ if(a==='web')return WebBoard.action(b);
  if(onlineAction(a,b))return;
  switch(a){
  case 'home':return home();
@@ -223,8 +224,8 @@ document.addEventListener('click',event=>{
   return
  }
  case 'help':return popup(guide());
- case 'resume':g=Round.upgrade(JSON.parse(read(key)));if(g.pack)registerPack("saved",g.pack,false);episodeMode(g.pack?"saved":g.s.case.episode,g.s.case.level);Round.upgrade(g);Exam.open(E,g);if(g.humans.length>1&&g.phase>=9&&g.phase<15)g.curtain=true;tab='Search';break;
- case 'start':{
+ case 'resume':WebBoard.reset();g=Round.upgrade(JSON.parse(read(key)));if(g.pack)registerPack("saved",g.pack,false);episodeMode(g.pack?"saved":g.s.case.episode,g.s.case.level);Round.upgrade(g);Exam.open(E,g);if(g.humans.length>1&&g.phase>=9&&g.phase<15)g.curtain=true;tab='Search';break;
+ case 'start':{WebBoard.reset();
  const p=$('role').value;
  const extras=Array.from(document.querySelectorAll('.guest input:checked'),el=>el.value);
  const pool=E.ids.filter(x=>!extras.includes(x));
@@ -233,7 +234,7 @@ document.addEventListener('click',event=>{
  case 'ready':g.curtain=false;break;
  case 'skip':g.phase=9;g.curtain=g.humans.length>1;break;
  case 'next':if(g.phase===9)return nextTurn();g.phase++;g.curtain=g.phase===9&&g.humans.length>1;break;
- case 'tab':tab=b;break;
+ case 'tab':if(b==='Connections')WebBoard.enter();tab=b;break;
  case 'room':E.act(g.s,g.player,{type:'move',room:b});g.last=[];g.empty=false;break;
  case 'object':Round.search(g,g.s.actors[g.player].room,b);g.empty=!g.last.length;break;
  case 'hint':g.hint=Round.left(g)?Round.hint(g):'Ink has called it a night. No searches left this round.';break;

@@ -66,9 +66,10 @@ function dossier(){
  const publicClues=v.evidence.filter(x=>v.publicEvidence.includes(x.id));
  const killer=d.role==='Murderer';
  const row=t=>'<p><b>'+t.time+' · '+h(t.room)+'</b><br>'+h(t.description)+'</p>';
- const crime=killer?'<section class="crime"><h3>How you killed them</h3><p>'+h(episodes[episode].victim)+' · 9:30 PM · '+h(g.s.case.deathRoom)+'</p><p>You struck the victim to stop your secret getting out. You left two traces.</p>'+join((d.traces||[]).map(t=>'<p>'+h(t)+'</p>'))+'<small>Cover story idea</small><p>Claim you stayed here until the death. Check the register before naming a witness.</p><b>'+h(d.timeline.find(t=>[2,1].includes(t.slot)&&t.room!==timeRoom(d))?.room||Object.keys(E.rooms).find(r=>r!==timeRoom(d)))+'</b></section>':'';
+ const crime=killer?'<section class="crime"><h3>How you killed them</h3><p>'+h(episodes[episode].victim)+' · 9:30 PM · '+h(g.s.case.deathRoom)+'</p>'+(d.reconstruction?'<p>'+h(d.reconstruction)+'</p><p>'+h(d.reason)+'</p>':'<p>You struck the victim to stop your secret getting out. You left two traces.</p>')+''+join((d.traces||[]).map(t=>'<p>'+h(t)+'</p>'))+'<small>Cover story idea</small><p>Claim you stayed here until the death. Check the register before naming a witness.</p><b>'+h(d.timeline.find(t=>[2,1].includes(t.slot)&&t.room!==timeRoom(d))?.room||Object.keys(E.rooms).find(r=>r!==timeRoom(d)))+'</b></section>':'';
  const threads=join((d.affairs||[]).map(a=>'<div class="thread"><small>'+h(a.title)+'</small><p><b>'+h(a.part)+'</b></p>'+join(a.peers.map(p=>'<p>'+h(p.part)+'</p>'))+'</div>'));
- return compactFile(v)+crime+'<div class="grid fileBody"><div>'+
+ const opening=d.midnight?say(h(d.midnight.scene),h(d.midnight.description))+say('Edgar',h(d.midnight.hint)):'';
+ return compactFile(v)+crime+opening+WebBoard.cards(v)+'<div class="grid fileBody"><div>'+
  (source?'<h3>Why exposure matters</h3><p>'+story[index+1]+'</p><p>'+h(episodes[episode].victim)+' · '+(d.threatened?'Sent you a written threat. Both the threat and your letter could expose you.':'Knew your secret. Your private letter could expose you.')+'</p>':'')+
  '<h3>Your goals</h3><ul>'+join(d.objectives.map(x=>'<li>'+h(x)+'</li>'))+
  (source?'<li>Protect the guest who trusted you · <b>'+h(E.name(source))+'</b> · '+(exposedBy(publicClues,source)?'Confidence broken':'Confidence kept')+'</li>':'')+'</ul>'+

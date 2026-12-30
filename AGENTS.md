@@ -15,3 +15,7 @@ Use Node 24. No dependency installation is needed. Run npm test before shipping 
 - dist/briefing.js contains bilingual defenses in seat and secret order. dist/stories.js and dist/chapters.js carry scene text. dist/zh.js translates labels and authored passages. Preserve player text verbatim. The cast sheets are six columns in seat order and three expression rows in composed, rattled and furious order.
 - dist/creator.html edits portable case packs. dist/lab.html is for truth inspection. Keep both functional when changing the engine.
 - Add targeted tests for each rule and run existing cases across all three difficulties. For UI changes check scrolling, mobile layout, keyboard use, both languages and a typed exchange. Keep saved sessions readable or document migration.
+
+## Relationship board
+
+dist/ties.js is shared by the worker, browser and Node tests. Derive edges from the seat projection until phase 15. Never use a private document ID as a public hint. Store private notes and flags on the actor and publish independent snapshots through the room command. dist/web.js and dist/web.css render the same graph in both play modes. Run ties-test.cjs and rooms-test.mjs alongside the full suite.

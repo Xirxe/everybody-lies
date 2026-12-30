@@ -75,13 +75,16 @@ async function callRoom(op,arg,extra={}){
   const inputs=['words','claim','claimTime'].map(id=>[id,$(id)?.value]);
   const focus=document.activeElement?.id,range=focus==='words'?[$('words').selectionStart,$('words').selectionEnd]:null;
   const writing=$('words')?.closest('details')?.open;
-  if(data.pack){registerPack("custom",data.pack,false);episodeMode("custom",data.level)}if(!table){episodeMode(data.episode,data.level);picked=[]}table=data;
+  if(data.pack){registerPack("custom",data.pack,false);episodeMode("custom",data.level)}if(!table){WebBoard.reset();episodeMode(data.episode,data.level);picked=[]}table=data;
   if(changed){modal.close();tab=table.phase===12&&data.game?.suspicion?'Suspicion':table.phase%2?'Statements':'Search'}
   if(modal.open&&$('messages')){
    if(op==='chat')$('message').value='';
    $('messages').outerHTML=chat();$('messages').scrollTop=999999;
   }
+  const offset=document.querySelector('.webAside')?.scrollTop||0;
+  if(op==='board')modal.close();
   paintRoom();
+  if(op==='poll'&&document.querySelector('.webAside'))document.querySelector('.webAside').scrollTop=offset;
   if(!changed&&op!=='claim'){
    if(writing&&$('words'))$('words').closest('details').open=true;
    if(document.querySelector('.pane'))document.querySelector('.pane').scrollTop=scroll;

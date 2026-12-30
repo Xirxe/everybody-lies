@@ -54,7 +54,12 @@ const Exam=(()=>{
   const cornered=q.result==='Conflicting location claim'||q.topic==='concealment'||q.topic==='motive';
   q.mood=cornered&&repeated?'Furious':cornered?'Rattled':repeated?'Rattled':'Composed';
   const companion=e?.thread&&v.evidence.find(x=>x.id!==e.id&&x.thread?.title===e.thread.title);
-  if(companion&&companion.related.includes(id)&&!v.publicEvidence.includes(companion.id)){
+  const contact=d.contacts?.find(t=>t.id===q.actor);
+  const betrayal=contact&&v.evidence.find(x=>['Secret','Motive'].includes(x.kind)&&x.related[0]===q.actor&&!v.publicEvidence.includes(x.id));
+  if(betrayal){
+   E.act(g.s,id,{type:'share',recipient:'all',evidence:betrayal.id});
+   q.exhibit=betrayal.id;q.mood='Furious';q.answer='You came after me. Now explain your own letter.'
+  }else if(companion&&companion.related.includes(id)&&!v.publicEvidence.includes(companion.id)){
    E.act(g.s,id,{type:'share',recipient:'all',evidence:companion.id});
    q.exhibit=companion.id;q.mood='Furious';
    q.answer='You want the rest of the story? Read the other letter.'
@@ -137,7 +142,11 @@ const Exam=(()=>{
   const humans=g.humans.filter(x=>E.ids.includes(x));
   if(slot===2)humans.reverse();
   humans.slice(0,2*bots.length).forEach((target,i)=>{
-   const id=bots[(i+slot-1)%bots.length],opts=options(E,g,id,target);
+   // An adversary gets first refusal. A loyal guest rarely opens against an ally.
+   const bonds=typeof module==='object'?require('./ties'):Ties;
+   const choicesBySeat=bots.map((_,j)=>bots[(i+slot-1+j)%bots.length]).filter(x=>left(g,x)>0);
+   const ranks=choicesBySeat.map(x=>({id:x,weight:bonds.bias(E.view(s,x),target)})).sort((a,b)=>b.weight-a.weight);
+   const id=ranks[0].id,opts=options(E,g,id,target);
    const choices=opts.filter(o=>s.publicEvidence.includes(o.ref));
    const o=choices.length?choices[Math.floor(E.rng(s.case.seed+target+slot)()*choices.length)]:opts.at(-1);
    if(o)ask(E,g,id,target,o.key)

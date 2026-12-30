@@ -1,4 +1,5 @@
 const BaseRound=(()=>{function create(E){
+const bonds=typeof module==='object'?require('./ties'):Ties;
 const X=typeof module==='object'?require('./exam'):Exam;
 function start(seed,player,humans=[player],level="Standard"){
  const s=E.createSession(E.generate(seed,level));
@@ -49,6 +50,12 @@ function agents(g,finish=false){
     const risky=v.dossier.role==='Murderer'&&!!e.link||['Access slip','Badge assignment register','Incident report'].includes(e.title);
     if(own||risky)continue;
     const chance={detective:1,hugo:.92,finch:.42,eleanor:.38,arthur:.55,julian:.68,vivienne:.75}[id];
+    const owner=['Motive','Secret'].includes(e.kind)&&e.related[0];
+    if(owner&&owner!==id){
+     const choice=bonds.bias(v,owner);
+     if(choice<0){share(g,id,e.id,owner);continue}
+     if(choice>0){share(g,id,e.id,'all');continue}
+    }
     const roll=rand();
     if(roll<chance)share(g,id,e.id,'all');
     else if(roll<chance+.23)share(g,id,e.id,g.humans[Math.floor(rand()*g.humans.length)]);
@@ -118,7 +125,7 @@ function impression(g,id){
   if(v.evidence.some(e=>e.title==='Private correspondence'&&e.description.includes(E.name(x))))weight++;
   if(v.challenges.some(q=>q.result==='Conflicting location claim'&&v.testimony.some(t=>t.id===q.statement&&t.subject===x)))weight+=4;
   if(v.evidence.some(e=>e.location?.subject===x&&e.location.slot===3&&e.location.room!==g.s.case.deathRoom))weight*=.25;
-  return weight
+  return Math.max(.1,weight+bonds.bias(v,x))
  });
  let roll=rand()*weights.reduce((a,b)=>a+b,0);
  return options.find((_,i)=>(roll-=weights[i])<0)||options.at(-1)
@@ -159,7 +166,7 @@ function vote(g,pick,options=E.ids){
    if(known.some(e=>e.kind==='Motive'&&e.related.includes(x)))score+=4;
    if(v.challenges.some(q=>q.result==='Conflicting location claim'&&v.testimony.some(t=>t.id===q.statement&&t.subject===x)))score+=2;
    if(v.testimony.some(t=>t.subject===x&&t.room===known.find(e=>e.kind==='Core'&&e.title==='Incident report')?.room))score+=2;
-   return {x,score:score+((j*17+i*7+s.case.seed.length)%29)/30}
+   return {x,score:score+bonds.bias(v,x)+((j*17+i*7+s.case.seed.length)%29)/30}
   }).sort((a,b)=>b.score-a.score);
   return {id,pick:rank[0].x}
  });
