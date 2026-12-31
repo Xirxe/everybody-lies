@@ -39,7 +39,7 @@ for(const ep of ['hotel','theatre','wedding']){
 // Render client files using only values a seat can see.
 const fs=require('node:fs'),vm=require('node:vm');
 const source=f=>fs.readFileSync('dist/'+f+'.js','utf8');
-const context=vm.createContext({Chapel:require('./dist/chapel'),Aurelia:require('./dist/aurelia'),Victor:require('./dist/victor'),Engine,BaseRound:Round,Exam:X,Season:require('./dist/season'),Stories:require('./dist/stories'),Wedding:require('./dist/wedding'),Packs:{library:()=>({})},document:{getElementById:()=>null,addEventListener(){},body:{classList:{toggle(){}}}}});
+const context=vm.createContext({Chapel:require('./dist/cases/wedding/chapel'),Aurelia:require('./dist/cases/theatre/aurelia'),Victor:require('./dist/cases/hotel/victor'),Engine,BaseRound:Round,Exam:X,Season:require('./dist/season'),Stories:require('./dist/cases/hotel/stories'),Wedding:require('./dist/cases/wedding/wedding'),Packs:{library:()=>({})},document:{getElementById:()=>null,addEventListener(){},body:{classList:{toggle(){}}}}});
 for(const f of ['chapters','tabletop','custom','briefing','web'])vm.runInContext(source(f),context);
 vm.runInContext(source('play').split('function read(')[0],context);
 for(const ep of ['hotel','theatre','wedding']){

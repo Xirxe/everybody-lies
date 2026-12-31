@@ -1,14 +1,6 @@
 // One immutable episode definition per engine instance. Seat keys stay stable across rooms.
 const Season=(()=>{
-const theatre=[
- ['Celeste Fontaine','Leading actress','Star dressing room','Elegant, exacting, suspicious','a stolen audition tape','I played mothers at nineteen and ingénues at thirty. Laurent was the only man who could still make me forget a line.','You took a rival’s audition recording and passed her singing off as yours. Laurent recognized her breath before the high note. A public comparison will end your tour.','He died on my good side. Typical.'],
- ['Felix March','Understudy','Green room','Patient, bitter, quick-witted','a forged casting notice','Three winters in the wings. I know every line, including the cough in Act Two.','You posted a fake cancellation to persuade a critic to review you in place of Laurent. He found the printer’s bill. The union could bar you.','For once, I really would have preferred he finish the scene.'],
- ['Madame Odette','Director','Director’s office','Formidable, loyal, controlling','a missing relief fund','I built this company from a handful of puppeteers and a borrowed horse. Neither has forgiven me.','You spent the chorus relief fund on opening night. Laurent saw both sets of books. A walkout would shut down your theatre.','Seven minutes of applause. We usually get two.'],
- ['Basil Bell','Costume designer','Wardrobe','Meticulous, vain, sentimental','the sale of an original costume','I learned to sew at sea. On a moving deck, you learn to count every pin.','You sold the original coronation robe to pay your apprentices and replaced it with rayon. Laurent noticed the lining. A collector is in the audience tonight.','Nobody touches the collars. I have just pressed them.'],
- ['Iris Sinclair','Playwright','Rehearsal hall','Caustic, observant, proud','a disputed writing credit','I wrote the finale in a railway carriage. Laurent changed the last line and took a bow as coauthor.','You sold the film rights under your name alone. Laurent had a signed agreement giving him half. Losing the advance means losing your home.','The death was in the script. The timing was appalling.'],
- ['Vincent Cross','Patron','Private box','Generous, evasive, ambitious','a fraudulent box office return','My father bought racehorses. I buy standing ovations. The horses were cheaper.','You inflated ticket sales to secure a loan. Laurent counted the empty boxes and kept the ticket stubs. The bank could call in the entire loan.','I paid for a tragedy. I will be requesting a refund.']
-];
-const venues={'Star dressing room':['Vanity','Hatbox','Music stand'],'Green room':['Sofa','Coat rack','Tea tray'],'Director’s office':['Prompt book','Safe','Calendar','Desk'],Wardrobe:['Costume rail','Mirror','Sewing box'],'Rehearsal hall':['Piano','Chairs','Script shelf'],'Private box':['Opera glasses','Velvet seat','Programme'],Backstage:['Cue lamp','Prop trunk','Callboard','Rope bin'],Lobby:['Tickets','Lost property','Playbills','Clock'],'Main stage':['Footlights','Curtain','Trapdoor','Scenery']};
+const {theatre,venues}=typeof module==='object'?require('./cases/theatre/cast'):TheatreCast;
 const order=['Casual','Standard','Devious'];
 const types=[
  ['The last train','has booked two berths under a false name','is holding the tickets','believes the money is for a hospital bed'],
@@ -97,7 +89,7 @@ function build(c,ctx){
   const required=['observation','list',...(twist?['correction']:[]),...(standard?['detail']:[])];
   const make=(n,part,desc,data)=>place(labels[n],desc,'Trail',{zone,part,required,how,...data},preferred);
   if(prop){
-   const composer=typeof module==='object'?require('./aurelia'):Aurelia;
+   const composer=typeof module==='object'?require('./cases/theatre/aurelia'):Aurelia;
    const text=composer.trail(prop,make,a,b,mix(pairs),second,list,twist,standard,name(killer));
    c.routes.push({zone,title:labels[0],text});
   }else if(notes){

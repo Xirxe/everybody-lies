@@ -4,6 +4,22 @@ let storyTranslation;
 const words=new Map();
 function pairs(s){for(const line of s.trim().split('\n')){const [a,b]=line.split('|');if(b)words.set(a,b)}}
 pairs(`
+Room password · Optional|房间密码 · 可选
+8–64 characters if protected|若有密码，输入 8–64 个字符
+For hosting or joining. Send separately from the invite.|创建或加入房间时使用。请与邀请链接分开发送。
+Password protected|已设密码
+Lobby locked|大厅已锁定
+Lock lobby|锁定大厅
+Unlock lobby|解锁大厅
+The host has locked this room.|房主已锁定房间。
+Check the room password.|请核对房间密码。
+Use a room password of 8 to 64 characters.|请使用 8 至 64 个字符的房间密码。
+Remove this guest and lock the lobby. Their browser will be blocked from rejoining this room.|移除来宾并锁定大厅。此浏览器将无法重新加入该房间。
+This browser cannot rejoin this room.|此浏览器无法重新加入该房间。
+Game updated. Reload this page.|游戏已更新，请刷新页面。
+This room uses older rules. Start a new room.|房间规则已过期，请创建新房间。
+Too many room attempts. Wait a minute.|操作过于频繁，请稍候一分钟。
+Please slow down.|请稍后再试。
 Venue map|场景地图
 A murder mystery|推理悬疑游戏
 Play online|联机游戏

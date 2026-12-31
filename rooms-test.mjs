@@ -1,4 +1,4 @@
-import worker from './dist/server/index.js';
+import worker from './rooms.mjs';
 import {openRooms} from './storage.mjs';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {join} from 'node:path';

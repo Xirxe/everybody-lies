@@ -18,7 +18,7 @@ function motion(){still=read('raven.still')==='yes';document.body.classList.togg
 motion();
 function home(){
  document.body.classList.remove("stage","vows");picked=[];
- draw('<div class="kicker">A murder mystery</div><h1>EVERYBODY<em>LIES</em></h1><div class="deco">人人有鬼</div><div class="menu">'+gold('Play online','online')+btn('Solo game','setup')+(read(key)?btn('Resume local save','resume'):'')+btn('Meet Edgar & Ink','hosts')+btn('How to Play','help')+'<a class="creatorLink" href="creator.html">Case Creator</a><a href="lab.html">Case Laboratory</a></div>','home');
+ draw('<div class="kicker">A murder mystery</div><h1>EVERYBODY<em>LIES</em></h1><div class="deco">人人有鬼</div><div class="menu">'+gold('Play online','online')+btn('Solo game','setup')+(read(key)?btn('Resume local save','resume'):'')+btn('Meet Edgar & Ink','hosts')+btn('How to Play','help')+'<a class="creatorLink" href="creator.html">Case Creator</a>'+(document.body.hasAttribute("data-lab")?'<a href="lab.html">Case Laboratory</a>':'')+'</div>','home');
  game.insertAdjacentHTML('beforeend','<button class="corner" aria-label="Settings" data-do="settings">⚙</button>')
 }
 function setup(){

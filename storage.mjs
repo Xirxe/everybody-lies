@@ -4,6 +4,7 @@ export function openRooms(file=':memory:'){
  const db=new DatabaseSync(file);
  if(!db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='rooms'").get())
   db.exec(readFileSync(new URL('./drizzle/0000_rooms.sql',import.meta.url),'utf8'));
+ db.exec(readFileSync(new URL("./drizzle/0001_expiry.sql",import.meta.url),"utf8"));
  return {
   close(){db.close()},
   prepare(sql){

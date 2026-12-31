@@ -1,13 +1,18 @@
 'use strict';
 let table=null,seat=null,pending=false,interval,seen=0;
 const stash='white-raven-seat-v1';
+function deviceId(){
+ let id=read('raven.browser');
+ if(!id){id=crypto.randomUUID();write('raven.browser',id)}
+ return id
+}
 function onlineMenu(){
- clearInterval(interval);table=null;seat=null;
+ clearInterval(interval);interval=null;table=null;seat=null;
  const last=JSON.parse(read(stash)||'null');
  draw(title('Season one · Online','Join the table')+
  '<p>One screen per guest. Edgar fills empty seats with NPCs.</p>'+
  (last?'<div class="actions">'+btn('Reconnect · '+h(last.code),'reconnect')+'</div>':'')+
- '<label for="nick">Nickname</label><input id="nick" maxlength="22" autocomplete="nickname" placeholder="Your name">'+
+ '<label for="nick">Nickname</label><input id="nick" maxlength="22" autocomplete="nickname" placeholder="Your name"><label for="roomPassword">Room password · Optional</label><input type="password" autocomplete="off" maxlength="64" id="roomPassword" placeholder="8–64 characters if protected"><small>For hosting or joining. Send separately from the invite.</small>'+
  '<label for="episode">Host a case</label><select id="episode">'+join(Object.keys(episodes).map(id=>opt(id,episodes[id].title)))+'</select><div id="hostBrief">'+brief('hotel')+'</div>'+levels()+'<div class="row actions">'+gold('Create room','create')+'</div><hr>'+
  '<label for="code">Have a room code?</label><div class="row"><input id="code" placeholder="7 characters" maxlength="7" autocapitalize="characters">'+btn('Join room','join')+'</div><p class="muted">Rooms expire after 24 hours without activity. Keep this browser to reconnect.</p><div class="actions">'+btn('Back','home')+'</div>')
 }
@@ -26,7 +31,7 @@ function lobby(){
  draw('<div class="grid"><div>'+title('Online · '+difficulty+' · '+episodes[episode].title,episodes[episode].place)+
  brief(episode)+
  '<div class="talk"><small>Room code</small><h2>'+seat.code+'</h2>'+btn('Copy invite','copy','compact')+'</div>'+
- '<p class="muted">Share the game link and code with friends who have site access. Choose a seat before the host starts.</p><div class="row actions">'+(table.owner?gold('Start case','launch'):'<p>Waiting for the host to start…</p>')+btn('Chat','chatbox')+btn('Leave','leave')+'</div></div><div><h3>'+table.people.length+' / 7 human players</h3>'+roster()+'</div></div>','board')
+ '<p class="muted">Share the game link and code with friends who have site access. Choose a seat before the host starts.</p><div class="row actions">'+(table.protected?'<small>Password protected</small>':'')+(table.locked?'<small>Lobby locked</small>':'')+(table.owner?btn(table.locked?'Unlock lobby':'Lock lobby','lock')+gold('Start case','launch'):'<p>Waiting for the host to start…</p>')+btn('Chat','chatbox')+btn('Leave','leave')+'</div></div><div><h3>'+table.people.length+' / 7 human players</h3>'+roster()+'</div></div>','board')
 }
 function chat(){
  seen=table.messages.length;
@@ -60,7 +65,7 @@ async function callRoom(op,arg,extra={}){
  const epoch=table?.epoch,oldSeat=seat;
  if(op!=='poll')pending=true;
  try{
-  const res=await fetch('/api/room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...seat,epoch,rev:table?.rev,op,arg,...extra}),signal:AbortSignal.timeout(12000)});
+  const res=await fetch('/api/room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...seat,rules:RULES,epoch,rev:table?.rev,op,arg,...extra}),signal:AbortSignal.timeout(12000)});
   const data=await res.json();
   if(oldSeat!==seat||data.same)return;
   if(data.error){
@@ -70,7 +75,7 @@ async function callRoom(op,arg,extra={}){
   if(data.left){write(stash,'');modal.close();return onlineMenu()}
   if(data.key){seat={key:data.key,code:data.code};write(stash,JSON.stringify(seat))}
   if(!seat||table&&data.rev<table.rev)return;
-  if(!interval||!table){clearInterval(interval);interval=setInterval(()=>{if(seat)callRoom('poll')},2200)}
+  if(!interval||!table){clearInterval(interval);interval=setInterval(()=>{if(seat&&!document.hidden)callRoom('poll')},2200)}
   const changed=epoch!==data.epoch,scroll=document.querySelector('.pane')?.scrollTop||0;
   const inputs=['words','claim','claimTime','past0','past1','past2'].map(id=>[id,$(id)?.value]);
   const focus=document.activeElement?.id,range=focus==='words'?[$('words').selectionStart,$('words').selectionEnd]:null;
@@ -107,7 +112,7 @@ function onlineAction(a,b){
  if(a==='create'||a==='join'){
   const nick=$('nick').value.trim();
   if(!nick)errorNote('Enter a nickname first.');
-  else callRoom(a,null,{nick,pack:a==="create"&&$("episode").value!=="wedding"?casePacks[$("episode").value]:undefined,episode:$('episode').value,level:$('level').value,role:a==='create'?'detective':undefined,code:$('code').value.trim().toUpperCase()});
+  else callRoom(a,null,{nick,password:$('roomPassword').value,device:deviceId(),pack:a==="create"&&$("episode").value!=="wedding"?casePacks[$("episode").value]:undefined,episode:$('episode').value,level:$('level').value,role:a==='create'?'detective':undefined,code:$('code').value.trim().toUpperCase()});
   return true
  }
  if(!table)return false;
@@ -116,6 +121,7 @@ function onlineAction(a,b){
  switch(a){
  case 'copy':navigator.clipboard.writeText(location.origin+' · Room '+seat.code).then(()=>errorNote('Invitation copied.')).catch(()=>errorNote('Room code '+seat.code));break;
  case 'seat':return send('seat',b);
+ case 'lock':return send('lock',!table.locked);
  case 'launch':return send('start');
  case 'chatbox':showChat();break;
  case 'say':sendChat();break;
@@ -123,7 +129,7 @@ function onlineAction(a,b){
  case 'disconnect':modal.close();onlineMenu();break;
  case 'leave':modal.close();popup(title('Leave this room?','Give up your seat')+'<p>You won’t be able to recover this role after leaving.</p>'+btn('Leave permanently','quit'));break;
  case 'quit':return send('leave');
- case 'remove':modal.close();popup(title('Release seat',E.name(b))+'<p>This disconnects the player and hands their seat to an NPC.</p>'+btn('Confirm replacement','replace:'+b));break;
+ case 'remove':modal.close();popup(title('Release seat',E.name(b))+(table.phase?'<p>This disconnects the player and hands their seat to an NPC.</p>':'<p>Remove this guest and lock the lobby. Their browser will be blocked from rejoining this room.</p>')+btn('Confirm replacement','replace:'+b));break;
  case 'replace':modal.close();return send('replace',b);
  case 'room':case 'object':case 'hint':return send(a,b);
  case 'show':return send('share',b,{to:'all'});
@@ -141,3 +147,5 @@ function onlineAction(a,b){
  }
  return true
 }
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&seat&&table?.phase<15)callRoom('poll')});

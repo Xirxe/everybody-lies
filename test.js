@@ -1,5 +1,5 @@
 const X=require('./dist/exam');
-const E=require('./dist/engine'),R=require('./dist/round'),assert=require('node:assert/strict'),stories=require('./dist/stories');
+const E=require('./dist/engine'),R=require('./dist/round'),assert=require('node:assert/strict'),stories=require('./dist/cases/hotel/stories');
 const shares=new Set(),scandals=new Set();
 for(let i=0;i<350;i++){
  const humans=Array.from({length:1+i%7},(_,j)=>E.cast[(i+j)%7].id);

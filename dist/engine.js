@@ -2,22 +2,15 @@
 (function(root){
 const SeasonData=typeof module==="object"?require("./season"):Season;
 function create(episode="hotel",pack=null){
-if(episode==='wedding')pack=typeof module==='object'?require('./wedding'):Wedding;
+if(episode==='wedding')pack=typeof module==='object'?require('./cases/wedding/wedding'):Wedding;
 const stage=(pack?.base||episode)==="theatre";
 "use strict";
-const baseCast=[
-{id:"eleanor",name:"Eleanor Blackwood",role:"The Wife",color:"#a45669",initial:"EB",home:"Suite 101",trait:"Poised, protective, quietly ruthless",secrets:["a planned separation and concealed savings","a disputed marriage settlement","a secret sale of family heirlooms"]},
-{id:"julian",name:"Julian Blackwood",role:"The Heir",color:"#b38b50",initial:"JB",home:"Suite 102",trait:"Charming, impulsive, proud",secrets:["gambling debts paid with hotel funds","a forged family signature","a disputed inheritance claim"]},
-{id:"finch",name:"Mrs. Finch",role:"The Housekeeper",color:"#718b70",initial:"MF",home:"Staff quarters",trait:"Observant, loyal, reserved",secrets:["a suppressed family birth record","an unauthorized payment to a former employee","a stolen letter from Victor"]},
-{id:"hugo",name:"Hugo Bell",role:"The Chef",color:"#b96a47",initial:"HB",home:"Kitchen",trait:"Theatrical, volatile, competitive",secrets:["unpaid wages and a planned walkout","a forged culinary award","a secret competing restaurant venture"]},
-{id:"vivienne",name:"Vivienne Vale",role:"The Entertainer",color:"#9369a1",initial:"VV",home:"Lounge",trait:"Witty, ambitious, guarded",secrets:["a concealed former identity","a contract Victor threatened to cancel","a private relationship Victor opposed"]},
-{id:"arthur",name:"Dr. Arthur Graves",role:"The Physician",color:"#548f94",initial:"AG",home:"Conservatory",trait:"Precise, anxious, defensive",secrets:["an altered professional record","an outstanding debt to Victor","a disputed confidential diagnosis"]},
-{id:"detective",name:"The Detective",role:"Investigator",color:"#5e789d",initial:"D",home:"Lobby",trait:"Curious, persistent, impartial"}
-];
+const hotel=typeof module==='object'?require('./cases/hotel/cast'):HotelCast;
+const baseCast=hotel.baseCast.map(p=>({...p,secrets:p.secrets?.slice()}));
 const site=pack?.rooms.map(x=>x.name);
 const cast=pack?baseCast.map((p,i)=>i===6?{...p,home:site[7]}:{...p,name:pack.cast[i].name,role:pack.cast[i].role,initial:pack.cast[i].name.split(' ').map(x=>x[0]).join('').slice(0,2),home:site[i],secrets:[pack.cast[i].secret]}):stage?SeasonData.configure(baseCast):baseCast;
 const suspects=cast.slice(0,6), ids=suspects.map(x=>x.id), name=id=>cast.find(x=>x.id===id)?.name||pack?.victim||(stage?"Laurent Marot":"Victor Blackwood");
-const rooms=pack?Object.fromEntries(pack.rooms.map(r=>[r.name,r.objects])):stage?SeasonData.venues:{"Suite 101":["Dressing table","Travel case","Writing desk"],"Suite 102":["Bedside drawer","Suitcase","Coat rack"],"Staff quarters":["Locker","Laundry basket","Noticeboard"],"Kitchen":["Recipe book","Pantry","Counter"],"Lounge":["Piano bench","Bar cabinet","Side table"],"Conservatory":["Plant shelf","Garden bench","Cabinet"],"Owner’s study":["Desk","Clock","Bookcase","Safe"],"Lobby":["Reception register","Key rack","Lost property","Bell desk"],"Dining room":["Sideboard","Reserved table","Menu stand"]};
+const rooms=pack?Object.fromEntries(pack.rooms.map(r=>[r.name,r.objects])):stage?SeasonData.venues:hotel.rooms;
 const times=["8:00 PM","8:30 PM","9:00 PM","9:30 PM","10:00 PM"];
 const clone=x=>JSON.parse(JSON.stringify(x));
 function rng(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return ()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
@@ -26,7 +19,7 @@ if(!SeasonData.order.includes(level))throw Error("Unknown difficulty");
 const victim=pack?pack.victim:stage?"Laurent":"Victor";
 seed=String(seed);const r=rng(seed),pick=a=>a[Math.floor(r()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const culprit=pick(ids), order=shuffle(ids), deathRoom=pack?site[pack.scene]:stage?"Main stage":pick(["Owner’s study","Dining room","Conservatory"]), incident=pick(["a fatal confrontation","a deliberate fatal attack","a fatal struggle"]);
-const book=episode==='wedding'?(typeof module==='object'?require('./chapel'):Chapel):stage&&!pack?(typeof module==='object'?require('./aurelia'):Aurelia):episode==='hotel'&&!pack?(typeof module==='object'?require('./victor'):Victor):null;
+const book=episode==='wedding'?(typeof module==='object'?require('./cases/wedding/chapel'):Chapel):stage&&!pack?(typeof module==='object'?require('./cases/theatre/aurelia'):Aurelia):episode==='hotel'&&!pack?(typeof module==='object'?require('./cases/hotel/victor'):Victor):null;
 const scenario=book?.cast(seed,rng);
 const secrets=Object.fromEntries(suspects.map((p,i)=>[p.id,scenario?.variants?p.secrets[scenario.variants[i]]:pick(p.secrets)]));
 const relationships=[],events=[],evidence=[],witnesses=[];const codeMap=Object.fromEntries(shuffle(ids).map((id,i)=>[id,["RAVEN","IVY","MOON","LARK","ONYX","ASH"][i]]));
@@ -46,7 +39,7 @@ addEvent(4,deathRoom,["detective"],"The detective arrives after the death is rep
 events.sort((a,b)=>a.slot-b.slot||a.id.localeCompare(b.id));
 const dossiers={};
 for(const p of cast){const id=p.id,isC=id===culprit;dossiers[id]={id,role:isC?"Murderer":id==="detective"?"Investigator":"Innocent",secret:secrets[id]||"No private scandal.",background:id==="detective"?"You arrived after the incident. Establish the truth.":isC?motive:victim+" knew about "+secrets[id]+".",timeline:events.filter(e=>e.actors.includes(id)).map(e=>({id:e.id,slot:e.slot,time:e.time,room:e.room,description:e.description})),knowledge:witnesses.filter(w=>w.actor===id).map(w=>({...w})),relationships:relationships.filter(e=>e.a===id||e.b===id),objectives:isC?["Avoid conviction","Keep your secret out of the public record"]:id==="detective"?["Identify the responsible party","Establish the motive"]:["Identify the responsible party","Protect your private secret"]};}
-return SeasonData.build({seed,culprit,motive,incident,deathRoom,events,evidence,relationships,witnesses,dossiers},{scenario,book,ids,name,rooms,stage,level,rng,pack,episode,weddingPlots:pack?.base==='wedding'?(typeof module==='object'?require('./wedding'):Wedding).plots:null});
+return SeasonData.build({seed,culprit,motive,incident,deathRoom,events,evidence,relationships,witnesses,dossiers},{scenario,book,ids,name,rooms,stage,level,rng,pack,episode,weddingPlots:pack?.base==='wedding'?(typeof module==='object'?require('./cases/wedding/wedding'):Wedding).plots:null});
 }
 function solve(evidence){const facts=evidence.flatMap(x=>x.facts||[]),crime=facts.find(f=>f.type==="crime"),code=facts.find(f=>f.type==="code"),reg=facts.find(f=>f.type==="registry");let candidates=[...ids];
 for(const zone of ['trace','sighting']){

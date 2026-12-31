@@ -27,7 +27,7 @@ function hostScene(){
 }
 function firstVisit(fn){if(read('raven.hosts'))fn();else hosts(fn)}
 function levels(){
- return '<label for="level">Difficulty</label><select id="level" onchange="levelChanged(this.value)">'+join(Season.order.map(x=>'<option value="'+x+'" '+(difficulty===x?'selected':'')+'>'+x+'</option>'))+'</select><p class="muted" id="levelText">'+levelText[difficulty]+'</p>'
+ return '<label for="level">Difficulty</label><select id="level">'+join(Season.order.map(x=>'<option value="'+x+'" '+(difficulty===x?'selected':'')+'>'+x+'</option>'))+'</select><p class="muted" id="levelText">'+levelText[difficulty]+'</p>'
 }
 function levelChanged(x){difficulty=x;$('levelText').textContent=levelText[x]}
 function chapters(){

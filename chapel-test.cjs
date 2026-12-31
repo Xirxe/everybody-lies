@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),E=require('./dist/engine').create('wedding'),R=require('./dist/round').create(E),Chapel=require('./dist/chapel');
+const assert=require('node:assert/strict'),E=require('./dist/engine').create('wedding'),R=require('./dist/round').create(E),Chapel=require('./dist/cases/wedding/chapel');
 const seen=new Set();
 for(let i=0;i<650;i++){
  const c=E.generate('chapel-'+i,['Casual','Standard','Devious'][i%3]);

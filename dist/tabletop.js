@@ -31,6 +31,7 @@ function reflectSeat(){
  for(const item of game.querySelectorAll('[data-seat]'))item.setAttribute('aria-pressed',String(item.dataset.seat===$('role').value))
 }
 document.addEventListener('change',e=>{
+ if(e.target.id==='level')levelChanged(e.target.value);
  if(e.target.id==='role')reflectSeat();
  if(e.target.id==='episode')$('hostBrief').innerHTML=brief(e.target.value)
 });

@@ -1,6 +1,19 @@
-const fs=require('node:fs'),read=p=>fs.readFileSync(p,'utf8')
-const files={}
-for(const f of fs.readdirSync('dist'))if(/\.(html|css|js|webp|png)$/.test(f))files['/'+f]=fs.readFileSync('dist/'+f,'base64')
-const src='const module=undefined;'+read('dist/chapel.js')+'\n'+read('dist/wedding.js')+'\n'+read('dist/packs.js')+'\n'+read('dist/ties.js')+'\n'+read('dist/aurelia.js')+'\n'+read('dist/victor.js')+'\n'+read('dist/season.js')+'\n'+read('dist/engine.js').replace('else root.Engine=api','else return api').replace('(function(root)','const Engine=(function(root)')+'\n'+read('dist/exam.js')+'\n'+read('dist/round.js')+'\n'+read('rooms.mjs')+'\nconst files='+JSON.stringify(files)+';'
-fs.mkdirSync('dist/server',{recursive:true})
-fs.writeFileSync('dist/server/index.js',src)
+// Copy browser sources separately. The API entry point is rooms.mjs.
+const fs=require('node:fs'),path=require('node:path');
+function build(dev=false){
+ const out=dev?'public-dev':'public';
+ fs.rmSync(out,{recursive:true,force:true});
+ const lab=new Set(['lab.html','app.js','style.css']);
+ for(const file of fs.readdirSync('dist',{recursive:true})){
+  if(!/\.(html|css|js|webp|png|svg|woff2|mp3|ogg)$/.test(file)||(!dev&&lab.has(file)))continue;
+  if(file.includes(path.sep)&&!file.startsWith('cases'+path.sep))continue;
+  const dest=path.join(out,file);
+  fs.mkdirSync(path.dirname(dest),{recursive:true});
+  fs.copyFileSync(path.join('dist',file),dest);
+ }
+ if(!dev)fs.writeFileSync(out+'/index.html',fs.readFileSync(out+'/index.html','utf8').replace('<body data-lab>','<body>'));
+ fs.copyFileSync('hosting/headers',out+'/_headers');
+ return out
+}
+module.exports=build;
+if(require.main===module)console.log('Static game built in '+build(process.argv.includes('--lab')));

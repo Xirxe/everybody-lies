@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'), Engine=require('./dist/engine'), book=require('./dist/victor'), Season=require('./dist/season');
+const assert=require('node:assert/strict'), Engine=require('./dist/engine'), book=require('./dist/cases/hotel/victor'), Season=require('./dist/season');
 const E=Engine.create('hotel');
 for(const level of Season.order){
  const combinations=new Set(),secrets=new Set();

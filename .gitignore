@@ -6,3 +6,10 @@ node_modules/
 .DS_Store
 *.log
 *.bundle
+public/
+public-dev/
+.wrangler/
+.dev.vars*
+wrangler.generated.json
+.dry-run/
+*.pem

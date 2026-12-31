@@ -95,3 +95,4 @@ $('file').onchange=async e=>{
 };
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
 load('',template('hotel'));dirty=false;
+document.getElementById('editor').addEventListener('submit',e=>e.preventDefault());

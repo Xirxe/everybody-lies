@@ -1,10 +1,17 @@
-name: Mystery engine
-on: [push, pull_request]
+name: Game tests and optional release
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+env:
+  WRANGLER_SEND_METRICS: "false"
+  WRANGLER_HIDE_BANNER: "true"
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -12,4 +19,48 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
+      - run: npm ci
       - run: npm test
+      - run: npm run cloud:check
+      - name: Test protected rooms against local D1
+        run: |
+          ./node_modules/.bin/wrangler dev --local --ip 127.0.0.1 --port 8798 --inspector-port 9293 --inspector-ip 127.0.0.1 -c wrangler.generated.json &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --fail --silent --retry 15 --retry-delay 2 --retry-connrefused http://127.0.0.1:8798/ -o /dev/null
+          node hosting/smoke.mjs
+  deploy:
+    needs: verify
+    if: >-
+      github.event_name != 'pull_request' &&
+      ((github.ref == 'refs/heads/main' && vars.DEPLOY_PRODUCTION == 'true') ||
+       (github.ref == 'refs/heads/develop' && vars.DEPLOY_STAGING == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    concurrency:
+      group: release-${{ github.ref_name }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Prepare isolated target
+        env:
+          TARGET: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+          STAGING_DB_ID: ${{ vars.STAGING_DB_ID }}
+          PRODUCTION_DB_ID: ${{ vars.PRODUCTION_DB_ID }}
+        run: node hosting/config.mjs "$TARGET"
+      - name: Migrate D1 and publish the tested revision
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          ./node_modules/.bin/wrangler d1 migrations apply DB --remote -y -c wrangler.generated.json
+          ./node_modules/.bin/wrangler deploy -c wrangler.generated.json

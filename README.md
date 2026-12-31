@@ -1,8 +1,10 @@
 # Everybody Lies · 人人有鬼
 
-A manufacture-your-own-murder-mystery game pilot. Investigate a hotel, opening night or a midnight wedding. Play solo or with up to seven people, each on a separate screen.
+A bilingual murder mystery game with procedural cases, private player screens and NPC guests. Investigate a hotel, opening night or a midnight wedding. Play solo or with up to seven people, each on a separate screen.
 
 ## Start here
+
+**Hosting your own multiplayer game?** Follow [HOSTING.md](HOSTING.md) for Cloudflare, staging, GitHub releases and recovery. Use the production build for players. The truth lab is local only.
 
 With Node 24 installed, run `npm start` from this folder and visit http://127.0.0.1:4173/. No dependencies to install. For a fresh copy on GitHub, see [the handoff notes](GITHUB.md). Codex project instructions live in [AGENTS.md](AGENTS.md).
 
@@ -25,20 +27,12 @@ Pin two to four known clues to test a deduction privately. Each player has four 
 Run npm test for the build, two through seven player room simulations, role tests and 2,700 generation checks. The latter cover all three episodes and all three difficulties, including removal of each required clue from each trail.
 
 ## Online tables
-Run npm run dev with Node 24 for a temporary local SQLite preview. npm test rebuilds and tests the worker and round logic. Online play uses a Cloudflare Worker and D1, with a revision check on simultaneous changes. The browser stores one reconnect seat. Whoever has the room code and site access can claim a free seat before start. The host can replace a player permanently. Leaving transfers hosting to the next human. A disconnected host must reconnect to manage seats. Room state expires after 24 hours without writes and expired records are purged on room creation. A room retains the latest 50 chat messages. Solo play still works from dist/index.html without a server.
 
-## Host your own copy
+Use Node 24 at the repository root. Run `npm start` for SQLite-backed play, or `npm run dev` for a temporary database with the lab enabled. Open http://127.0.0.1:4173/ in separate browser profiles. The server rebuilds browser files at startup. Restart after editing. The persistent database defaults to rooms.sqlite. Keep it private.
 
-For solo and the developer lab, copy the top-level HTML, JS, CSS, WebP and PNG files inside dist to one folder on a static web host. Open index.html. The online menu requires the room service. Exclude dist/server from static uploads.
+Set an optional room password when creating or joining. The invitation contains the code, so send the password separately. Lock the lobby to prevent new arrivals. Removing a guest locks the lobby and blocks that browser ID for this room. Browser IDs are resettable. Once the game starts, new guests cannot join. A disconnected player should choose Reconnect in the same browser. The host can replace a missing human with an NPC. A host who chooses Leave transfers ownership to another human if available.
 
-For online tables, unzip the project, install Node 24 and open a terminal in the folder containing package.json. No package installation is needed.
-
-    npm test
-    npm start
-
-Open http://127.0.0.1:4173/ on that machine. Use two independent browser profiles to test separate seats. The server builds the game at startup, so restart it after code changes. The default persistent database is rooms.sqlite in the project folder. Keep that file outside public web folders. Avoid committing or sharing it, because it contains private game data.
-
-For a small friends-only deployment, run one npm start process at the root of a dedicated hostname. Route the entire hostname to this process via your host's HTTPS proxy. Set PORT to your assigned port and HOST to 0.0.0.0 if your container requires it. Set ROOM_DB to a writable file on a persistent volume, for example /data/rooms.sqlite. The parent directory must already exist. A host with temporary disk storage will lose rooms on replacement. Keep access limited to your group. This standalone server has no site login, abuse controls or automatic TLS. Room codes let visitors take a seat before the game starts.
+Rooms expire after 24 hours without writes. Expired rows are cleaned up hourly and at room creation. Solo and online use the same game engine. A static server can serve `public/` after `npm run build` for solo play only. Cloudflare hosts the browser files and API together.
 
 ## Create a case without editing code
 
@@ -60,7 +54,7 @@ Use the language control to switch between English and Simplified Chinese on the
 
 dist/packs.js validates version 1 JSON on import and at room creation. dist/custom.js registers cases for solo and online menus. dist/creator.js handles editing. dist/zh.js localizes the player interface and built-in story templates. When adding new clue wording, update the corresponding translation patterns. The developer lab covers built-in episodes. Use the creator for custom pack validation. New evidence mechanics still require engine work.
 
-The server and solo game share engine.js, season.js and round.js. rooms.mjs validates online actions and filters the room for each seat. online.js sends actions and updates the UI. build.cjs bundles the server and static files into dist/server/index.js. Edit the source files, since that bundle is overwritten on each build.
+The server and solo game share engine.js, season.js and round.js. rooms.mjs validates online actions and filters the room for each seat. online.js sends actions and updates the UI. build.cjs copies browser files into public/ or public-dev/. Wrangler bundles rooms.mjs independently. Edit dist/ and dist/cases/, never the generated outputs.
 
 ## During discussion
 
@@ -84,7 +78,7 @@ Each suspect has two confidential meetings and at most one three-person side sto
 
 Start a fresh hotel case to see the revised invitation and dossier. Existing saves keep their generated evidence. Replaying an older seed in the new generator can give different evidence.
 
-Edit dist/victor.js for bilingual speeches, eligible scandals in seat order, related subplots and the physical traces for dinner and the conservatory. The study uses the portrait clock in dist/season.js. All rooms also have a stationery trail. The speech explains the stakes and is optional for deduction. Only the murderer receives the private reconstruction before the verdict.
+Edit dist/cases/hotel/victor.js for bilingual speeches, eligible scandals in seat order, related subplots and the physical traces for dinner and the conservatory. The study uses the portrait clock in dist/season.js. All rooms also have a stationery trail. The speech explains the stakes and is optional for deduction. Only the murderer receives the private reconstruction before the verdict.
 
 Run node victor-test.cjs to check the 72 combinations of four announcements, three scenes and six culprits on each difficulty. Run npm test for the full suite.
 
@@ -92,10 +86,10 @@ Run node victor-test.cjs to check the 72 combinations of four announcements, thr
 
 Start a fresh theatre game. Three possible curtain speeches and three possible attacks combine with the six suspects. The cast leaves at 9:25, five minutes before the attack. The recording, glove print or velvet sighting can identify the attacker independently of the mask trail. Each performer retains a fixed personal scandal.
 
-Edit dist/aurelia.js for the bilingual theatre scenes, evidence and plots. The new dist/ending.js renders a short story from the completed case and last ballot on the results screen. Online games use the same renderer after the server releases the solution. Creator packs use a general ending with their own names, motive, location and clues. Existing games retain their original case data.
+Edit dist/cases/theatre/aurelia.js for the bilingual theatre scenes, evidence and plots. The new dist/ending.js renders a short story from the completed case and last ballot on the results screen. Online games use the same renderer after the server releases the solution. Creator packs use a general ending with their own names, motive, location and clues. Existing games retain their original case data.
 
 ## A Wedding at Midnight
 
 Start a fresh built-in wedding case. The funeral is a fixed historical mystery. Open Funeral during the first discussion for three records. Three more arrive after the suspicion vote. Each human seat can seal one private answer set during the second search or final confrontation. All three answers must be correct to earn The Empty Coffin at the reveal. This award lasts for the case and costs no searches. Online rooms validate and store each submission independently of the murder vote.
 
-Edit dist/wedding.js for the six dossiers and dist/chapel.js for the three scenes, four plans and their clues. The six archive records and family endings live in dist/ending.js. The English and Chinese story text is paired. The scene-specific proof uses the existing matching and correction rules, with the lapel pin as a second independent trail. Run node chapel-test.cjs to check all 72 combinations. Older saves retain their generated evidence and lack the new archive. Start a new case to use the updated character history and rules together.
+Edit dist/cases/wedding/wedding.js for the six dossiers and dist/cases/wedding/chapel.js for the three scenes, four plans and their clues. The six archive records and family endings live in dist/ending.js. The English and Chinese story text is paired. The scene-specific proof uses the existing matching and correction rules, with the lapel pin as a second independent trail. Run node chapel-test.cjs to check all 72 combinations. Older saves retain their generated evidence and lack the new archive. Start a new case to use the updated character history and rules together.
