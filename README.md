@@ -87,3 +87,9 @@ Start a fresh hotel case to see the revised invitation and dossier. Existing sav
 Edit dist/victor.js for bilingual speeches, eligible scandals in seat order, related subplots and the physical traces for dinner and the conservatory. The study uses the portrait clock in dist/season.js. All rooms also have a stationery trail. The speech explains the stakes and is optional for deduction. Only the murderer receives the private reconstruction before the verdict.
 
 Run node victor-test.cjs to check the 72 combinations of four announcements, three scenes and six culprits on each difficulty. Run npm test for the full suite.
+
+## A Performance to Die For and the closing story
+
+Start a fresh theatre game. Three possible curtain speeches and three possible attacks combine with the six suspects. The cast leaves at 9:25, five minutes before the attack. The recording, glove print or velvet sighting can identify the attacker independently of the mask trail. Each performer retains a fixed personal scandal.
+
+Edit dist/aurelia.js for the bilingual theatre scenes, evidence and plots. The new dist/ending.js renders a short story from the completed case and last ballot on the results screen. Online games use the same renderer after the server releases the solution. Creator packs use a general ending with their own names, motive, location and clues. Existing games retain their original case data.

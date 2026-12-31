@@ -1,3 +1,4 @@
+let storyTranslation;
 // Display-only localization. Original text and all action values stay in the engine language.
 (()=>{
 const words=new Map();
@@ -594,6 +595,7 @@ Everyone will see this copy. Private edits stay private.|所有人都能看到�
 Publish theory|公开推测
 Delete this private note?|删除这条私人笔记？
 `);
+for(const [en,cn] of Aurelia.words)words.set(en,cn);
 for(const [en,cn] of Victor.words)words.set(en,cn);
 for(const [en,cn] of [...words]){
  if(en.startsWith('a ')||en.startsWith('an '))words.set(en[0].toUpperCase()+en.slice(1),cn)
@@ -662,6 +664,7 @@ function translate(s){
  for(const [re,rep] of templates)s=s.replace(re,rep);
  return s.replace(token,x=>words.get(x)).replace(/([\u3400-\u9fff])\.($| )/g,'$1。$2').replace(/([\u3400-\u9fff]), (?=[\u3400-\u9fff])/g,'$1、')
 }
+storyTranslation=translate;
 let zh=read('raven.lang')==='zh';
 const originals=new WeakMap(),switcher=document.createElement('button');
 switcher.id='language';document.body.append(switcher);

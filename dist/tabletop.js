@@ -5,7 +5,7 @@ const settings={
  synopsis:Victor.preview,
  plan:[0,6,1,2,7,5,3,8,4],icons:['bed','bed','key','pot','piano','flower','desk','bell','plate']},
  theatre:{faces:[8,9,10,11,12,13,14],victim:7,caption:'Opening night · 9:30 PM',
- synopsis:'The audience applauds for seven minutes. Laurent Marot never gets up for his bow. Six suspects wore masks tonight. Can you work out who was actually inside the costume the usher saw?',
+ synopsis:Aurelia.preview,
  plan:[0,6,3,1,8,4,2,7,5],icons:['mirror','cup','desk','coat','piano','seat','rope','bell','curtain']}
 };
 function faceAt(i,size=42){

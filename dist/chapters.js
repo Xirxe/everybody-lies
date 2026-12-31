@@ -1,7 +1,7 @@
 'use strict';
 const episodes={
  hotel:{title:'The Last Guest',place:'White Raven Hotel',line:Victor.card,focus:Victor.focus,victim:'Victor Blackwood',stars:'★☆☆'},
- theatre:{title:'A Performance to Die For',place:'Grand Aurelia Theatre',line:'Seven minutes of applause. Six masked performers. One death that wasn’t in the script.',focus:'Costume swaps & mistaken identity',victim:'Laurent Marot',stars:'★★☆'}
+ theatre:{title:'A Performance to Die For',place:'Grand Aurelia Theatre',line:'Seven minutes of applause. Six masked performers. One death that wasn’t in the script.',focus:Aurelia.focus,victim:'Laurent Marot',stars:'★★☆'}
 };
 const levelText={
  Casual:'Two clues per trail. Ink points to exact objects. One side story.',
@@ -45,7 +45,7 @@ function storyFor(id){
 function theatreLine(i){
  const p=E.cast[i-3];
  return [
- ['Opening night · 1935','Grand Aurelia Theatre','The last act calls for Laurent Marot to collapse at the feet of six masked figures. At half past nine he falls on cue.','The audience rises. The orchestra plays the curtain call twice. Nobody gets up from the stage.'],
+ ['Opening night · 1935','Grand Aurelia Theatre',Aurelia.opening,Aurelia.second],
  ['Edgar · Master of ceremonies','Seven minutes later','“A standing ovation for a dead man. I’ve reviewed some dreadful theatre in my time, but this is a first.”','The strike came from one of the six masked figures. Look carefully at what changed between the dress rehearsal and the final scene.'],
  ['Ink · Assistant detective','An expensive thread','Ink sits on a pile of discarded costumes. Her bell is tangled in a strand of gilt thread.','“Do not confuse the costume with the person wearing it,” Edgar says. “I myself am perfectly capable of taking off this waistcoat.”']
  ][i]||[p.role,p.name,'“'+Season.theatre[i-3][7]+'”',p.trait]

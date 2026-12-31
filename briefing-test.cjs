@@ -39,7 +39,7 @@ for(const ep of ['hotel','theatre','wedding']){
 // Render client files using only values a seat can see.
 const fs=require('node:fs'),vm=require('node:vm');
 const source=f=>fs.readFileSync('dist/'+f+'.js','utf8');
-const context=vm.createContext({Victor:require('./dist/victor'),Engine,BaseRound:Round,Exam:X,Season:require('./dist/season'),Stories:require('./dist/stories'),Wedding:require('./dist/wedding'),Packs:{library:()=>({})},document:{getElementById:()=>null,addEventListener(){},body:{classList:{toggle(){}}}}});
+const context=vm.createContext({Aurelia:require('./dist/aurelia'),Victor:require('./dist/victor'),Engine,BaseRound:Round,Exam:X,Season:require('./dist/season'),Stories:require('./dist/stories'),Wedding:require('./dist/wedding'),Packs:{library:()=>({})},document:{getElementById:()=>null,addEventListener(){},body:{classList:{toggle(){}}}}});
 for(const f of ['chapters','tabletop','custom','briefing','web'])vm.runInContext(source(f),context);
 vm.runInContext(source('play').split('function read(')[0],context);
 for(const ep of ['hotel','theatre','wedding']){
@@ -66,3 +66,21 @@ for(const ep of ['hotel','theatre','wedding']){
  assert.equal((truth.match(/data-person=/g)||[]).length,7);
 }
 console.log('Three private and truth board layouts passed');
+// Exercise the real results renderer and the language table without browser storage.
+vm.runInContext(source('ending'),context);
+const client=source('play');
+vm.runInContext(client.slice(client.indexOf('const intro='),client.indexOf('function prelude(')),context);
+vm.runInContext(source('zh').split('\n').filter(line=>!line.includes('new DOMParser')).join('\n').split('let zh=read')[0]+'})();',context);
+vm.runInContext('let rendered; function draw(html){rendered=html} '+client.slice(client.indexOf('function results()'),client.indexOf('function render()')),context);
+for(const ep of ['hotel','theatre','wedding']){
+ context.ep=ep;
+ for(let i=0;i<40;i++){
+  context.seed='epilogue'+i;
+  const html=vm.runInContext(`episodeMode(ep,'Standard');g=Round.start(seed,'detective');
+  g.phase=15;g.votes=[{top:[g.s.case.culprit],ballots:[{id:'detective',pick:g.s.case.culprit}]}];results();rendered`,context);
+  assert(html.includes('What really happened')&&html.includes('案情还原')&&html.includes('Ballots')&&html.includes('The truth'));
+  const story=html.split('<article class="ending">')[1].split('</article>')[0];
+  for(const [,cn] of story.matchAll(/data-zh="([^"]*)"/g))assert(!/[a-zA-Z]{3}/.test(cn),cn)
+ }
+}
+console.log('Bilingual results, original reveal and ballots passed');

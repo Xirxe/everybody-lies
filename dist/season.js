@@ -26,7 +26,16 @@ function build(c,ctx){
  const {book,scenario}=ctx;
  if(scenario){
   const [title,hint,speech,reason]=scenario.act;
-  const [scene,description,reconstruction]=book.sceneFor(c.deathRoom);
+  const [scene,description,reconstruction]=scenario.scene||book.sceneFor(c.deathRoom);
+  if(stage){
+   const exit={id:'exit',slot:2.5,time:'9:25 PM',room:'Main stage',actors:[...ids,'victor'],description:book.exit};
+   c.events.splice(c.events.findIndex(e=>e.slot===3),0,exit);
+   for(const id of ids){
+    const timeline=c.dossiers[id].timeline;
+    const {actors,...entry}=exit;
+    timeline.splice(timeline.findIndex(e=>e.slot===3),0,entry);
+   }
+  }
   c.midnight={title,speech};
   c.incident=scene;
   crime.description=name(killer)+' · '+scene;
@@ -52,13 +61,14 @@ function build(c,ctx){
  for(let path=0;path<2;path++){
   const [decoy,x,y,z,w]=mix(others);
   const group=mix([killer,x,y]),second=mix([killer,z,w]);
-  const notes=!path&&book?.trail(c.deathRoom);
-  const [a,b,d]=mix(notes?['crimson','indigo','ivory']:wedding?(path?['pearl','jet','coral']:['crimson','indigo','ivory']):path?stage?['pearl','jet','coral']:['cedar','rose','mint']:stage?['crimson','indigo','ivory']:['8:10','8:20','8:40']);
+  const prop=!path&&scenario?.prop;
+  const notes=!path&&!stage&&book?.trail(c.deathRoom);
+  const [a,b,d]=mix(prop?prop[0]:notes?['crimson','indigo','ivory']:wedding?(path?['pearl','jet','coral']:['crimson','indigo','ivory']):path?stage?['pearl','jet','coral']:['cedar','rose','mint']:stage?['crimson','indigo','ivory']:['8:10','8:20','8:40']);
   const values=[a,b,d],zone=path?'trace':'sighting';
-  const how=notes?(c.deathRoom==='Dining room'?'tray':'cuff'):wedding?(path?'pin':'ribbon'):stage?(path?'bead':'cape'):(path?'scent':'clock');
+  const how=prop?(a==='low'||a==='middle'||a==='high'?'bell':'glove'):notes?(c.deathRoom==='Dining room'?'tray':'cuff'):wedding?(path?'pin':'ribbon'):stage?(path?'bead':'cape'):(path?'scent':'clock');
   const preferred=ctx.pack?[path?ctx.pack.rooms[7].name:c.deathRoom]:stage?(path?['Wardrobe','Green room']:['Main stage','Backstage']):(path?['Lounge','Dining room']:[c.deathRoom,'Lobby']);
   const mark=wedding?(path?'a gold clasp':'a silver hem'):path?(stage?'a gold clasp':'a square seal'):(stage?'a silver hem':'a blue stamp');
-  const labels=notes|| (wedding?(path?['A loose stone','Lapel pin ledger','Clasp imprint','The jeweller’s amendment']:['A knot in the veil','Ribbon orders','A scrap of trim','The bridesmaid’s note']):stage?(path?['A broken thread','Mask fittings','Clasp imprint','Emergency repairs']:['A flash of velvet','Costume assignments','A scrap of trim','The quick change']):(path?['Perfumed blotter','Stationery order','Wax impression','A packing error']:['The wrong hour','Timed portraits','A blue impression','Clockmaker’s bill']));
+  const labels=prop?prop.slice(1,5):notes|| (wedding?(path?['A loose stone','Lapel pin ledger','Clasp imprint','The jeweller’s amendment']:['A knot in the veil','Ribbon orders','A scrap of trim','The bridesmaid’s note']):stage?(path?['A broken thread','Mask fittings','Clasp imprint','Emergency repairs']:['A flash of velvet','Costume assignments','A scrap of trim','The quick change']):(path?['Perfumed blotter','Stationery order','Wax impression','A packing error']:['The wrong hour','Timed portraits','A blue impression','Clockmaker’s bill']));
   const offset=Number(b.split(':')[1])-30;
   const standard=hard>0,twist=hard===2||(stage&&!path&&standard);
 
@@ -79,7 +89,10 @@ function build(c,ctx){
   const rosterLead={pin:'Original lapel stones',ribbon:'Original wrist ribbons',clock:'Portrait sitting list, station time',scent:'Original scent labels',cape:'Dress rehearsal cape colours',bead:'Original mask beads'}[how];
   const required=['observation','list',...(twist?['correction']:[]),...(standard?['detail']:[])];
   const make=(n,part,desc,data)=>place(labels[n],desc,'Trail',{zone,part,required,how,...data},preferred);
-  if(notes){
+  if(prop){
+   const text=book.trail(prop,make,a,b,mix(pairs),second,list,twist,standard,name(killer));
+   c.routes.push({zone,title:labels[0],text});
+  }else if(notes){
    const text=book.compose(notes,make,a,b,mix(pairs),second,list,twist,standard,name(killer));
    c.routes.push({zone,title:labels[0],text});
   }else{
@@ -92,7 +105,7 @@ function build(c,ctx){
   }
   if(!path){
    const guess=twist?decoy:x,witness=pick(others.filter(id=>id!==guess));
-   const report=stage?'The usher described a cape in '+a+'. I thought it was '+name(guess)+' because of the way they moved. I never saw a face.':'I heard '+name(guess)+' quarrelling with '+victim+' earlier. I assumed they were still together at half past nine.';
+   const report=stage&&scenario?book.heard+' · '+name(guess):stage?'The usher described a cape in '+a+'. I thought it was '+name(guess)+' because of the way they moved. I never saw a face.':'I heard '+name(guess)+' quarrelling with '+victim+' earlier. I assumed they were still together at half past nine.';
    c.dossiers[witness].belief={text:report,guess};
    c.dossiers[witness].knowledge.push({text:'My suspicion, unverified — '+report});
    c.mistake={witness,guess,report};
@@ -128,7 +141,7 @@ function build(c,ctx){
   place('Time-stamped photograph',wedding?'A rehearsal photo taken at 9:30 PM shows '+name(id)+' here — '+event.room+'.':'At 9:30 PM the mirror in the '+event.room+' caught '+name(id)+' in the frame.','Alibi',null,[event.room],event.id,[id]).facts.push({type:'location',slot:3,subject:id,room:event.room})
  }
  if(wedding)place('A tiny tooth mark','Ink spits a plated band into the collection plate. The engraving reads V + S. A counterfeit ring proves a fraud, not a murder.','Flavor',null,[],c.events[0].id);
- else if(scenario)place(book.paper,c.midnight.speech,'Story',null,['Owner’s study','Lobby'],c.events[0].id);
+ else if(scenario)place(book.paper,c.midnight.speech,'Story',null,stage?['Director’s office','Private box']:['Owner’s study','Lobby'],c.events[0].id);
  else place('A curious photograph','A raven in a waistcoat. On the reverse, a date forty years ago and a small black paw print.','Flavor',null,[],c.events[0].id);
  c.evidence=mix(c.evidence);c.evidence.forEach((e,i)=>e.id='E'+String(i+1).padStart(2,'0'));
  // Only the killer remembers these observations. Never include roster solutions.
