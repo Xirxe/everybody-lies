@@ -93,3 +93,9 @@ Run node victor-test.cjs to check the 72 combinations of four announcements, thr
 Start a fresh theatre game. Three possible curtain speeches and three possible attacks combine with the six suspects. The cast leaves at 9:25, five minutes before the attack. The recording, glove print or velvet sighting can identify the attacker independently of the mask trail. Each performer retains a fixed personal scandal.
 
 Edit dist/aurelia.js for the bilingual theatre scenes, evidence and plots. The new dist/ending.js renders a short story from the completed case and last ballot on the results screen. Online games use the same renderer after the server releases the solution. Creator packs use a general ending with their own names, motive, location and clues. Existing games retain their original case data.
+
+## A Wedding at Midnight
+
+Start a fresh built-in wedding case. The funeral is a fixed historical mystery. Open Funeral during the first discussion for three records. Three more arrive after the suspicion vote. Each human seat can seal one private answer set during the second search or final confrontation. All three answers must be correct to earn The Empty Coffin at the reveal. This award lasts for the case and costs no searches. Online rooms validate and store each submission independently of the murder vote.
+
+Edit dist/wedding.js for the six dossiers and dist/chapel.js for the three scenes, four plans and their clues. The six archive records and family endings live in dist/ending.js. The English and Chinese story text is paired. The scene-specific proof uses the existing matching and correction rules, with the lapel pin as a second independent trail. Run node chapel-test.cjs to check all 72 combinations. Older saves retain their generated evidence and lack the new archive. Start a new case to use the updated character history and rules together.

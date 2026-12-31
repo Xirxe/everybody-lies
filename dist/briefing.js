@@ -32,7 +32,7 @@ const scriptsByCase={
  ],
  wedding:[
  ['You are still married to Kit. Tonight’s wedding cannot legally go ahead.','你和基特的婚姻仍然有效。今晚不能合法结婚。','You expected an annulment. Make Kit explain what happened to it.','你以为婚姻已撤销。让基特解释手续去哪儿了。'],
- ['You stayed married to Violet and blackmailed Edgar to silence objections.','你没解除与薇奥莱特的婚姻，还勒索埃德加让他跳过异议环节。','Expose the rigged raffle if pressed. Avoid the unsigned papers.','必要时揭露抽奖作弊，避开婚姻文件。'],
+ ['You are still married to Violet. You hid the bank’s replies from her.','你和薇奥莱特仍是夫妻。你藏起了银行给她的回信。','Explain your rescue plan. Avoid the unsigned annulment.','解释你拯救磨坊的计划，避开没签字的文件。'],
  ['You helped fake your death for insurance money. You came back for your daughter.','你参与假死骗保。你回来是为了女儿。','Make Sebastian’s payout the issue. Explain why you returned.','指出是塞巴斯蒂安拿走了赔款，解释你为何回来。'],
  ['You forged a court seal to keep permanent custody of your grandchild.','你伪造法院印章，想永久保留孙女的监护权。','Talk about the child’s welfare. Avoid the original order.','谈孩子的安危，别提裁定书原件。'],
  ['You pawned the real wedding rings and supplied plated copies.','你典当了真婚戒，交付了镀金仿品。','Explain your father’s care costs if they produce the pawn ticket.','如果当票曝光，解释父亲的护理开支。'],
@@ -69,7 +69,8 @@ function dossier(){
  const crime=killer?'<section class="crime"><h3>How you killed them</h3><p>'+h(episodes[episode].victim)+' · 9:30 PM · '+h(g.s.case.deathRoom)+'</p>'+(d.reconstruction?'<p>'+h(d.reconstruction)+'</p><p>'+h(d.reason)+'</p>':'<p>You struck the victim to stop your secret getting out. You left two traces.</p>')+''+join((d.traces||[]).map(t=>'<p>'+h(t)+'</p>'))+'<small>Cover story idea</small><p>Claim you stayed here until the death. Check the register before naming a witness.</p><b>'+h(d.timeline.find(t=>[2,1].includes(t.slot)&&t.room!==timeRoom(d))?.room||Object.keys(E.rooms).find(r=>r!==timeRoom(d)))+'</b></section>':'';
  const threads=join((d.affairs||[]).map(a=>'<div class="thread"><small>'+h(a.title)+'</small><p><b>'+h(a.part)+'</b></p>'+join(a.peers.map(p=>'<p>'+h(p.part)+'</p>'))+'</div>'));
  const opening=d.midnight?say(h(d.midnight.scene),h(d.midnight.description))+say('Edgar',h(d.midnight.hint)):'';
- return compactFile(v)+crime+opening+WebBoard.cards(v)+'<div class="grid fileBody"><div>'+
+ const file=g.s.case.chapel?say('Edgar',authored('Alice is safe with her governess. After the first search, open Funeral to investigate her mother’s burial. The murder has its own ballot.','爱丽丝由家庭教师照看，平安无事。首轮搜查后打开葬礼档案，调查她母亲的葬礼。谋杀案另行投票。')):'';
+ return compactFile(v)+crime+opening+file+WebBoard.cards(v)+'<div class="grid fileBody"><div>'+
  (source?'<h3>Why exposure matters</h3><p>'+story[index+1]+'</p><p>'+h(episodes[episode].victim)+' · '+(d.threatened?'Sent you a written threat. Both the threat and your letter could expose you.':'Knew your secret. Your private letter could expose you.')+'</p>':'')+
  '<h3>Your goals</h3><ul>'+join(d.objectives.map(x=>'<li>'+h(x)+'</li>'))+
  (source?'<li>Protect the guest who trusted you · <b>'+h(E.name(source))+'</b> · '+(exposedBy(publicClues,source)?'Confidence broken':'Confidence kept')+'</li>':'')+'</ul>'+

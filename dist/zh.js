@@ -319,6 +319,15 @@ Sebastian Rook|塞巴斯蒂安·鲁克
 Midnight vows|午夜誓言
 The officiant|婚礼主持人
 The ring bearer|戒童
+The funeral & the fatal rehearsal|葬礼与致命彩排
+Funeral|葬礼档案
+The empty coffin|空棺之谜
+Funeral photograph|葬礼照片
+Seal funeral theory|密封葬礼推理
+Alice’s guardianship|爱丽丝的监护权
+Agatha raised my daughter. I want Alice back.|阿加莎养大了我的女儿。我要带爱丽丝回家。
+Lenora wants Alice back. The court order cannot withstand scrutiny.|莱诺拉想带走爱丽丝。监护令经不起查验。
+Violet knows I never filed. She must not find out about the bank.|薇奥莱特知道我没办手续。她不能知道银行的事。
 Wedding ribbons & lapel pins|婚礼腕带与胸针
 The wedding party gathers for rehearsal.|众人集合，开始婚礼彩排。
 A knot in the veil|头纱上的结
@@ -386,7 +395,7 @@ The photo supports this alibi. Check another statement or connect the physical c
 `);
 aligned(Wedding.cast.map(x=>x.name),'薇奥莱特·温恩|基特·默瑟|莱诺拉·鲁克|阿加莎·鲁克夫人|本尼迪克特·派克|达莉亚·芬奇');
 aligned(Wedding.cast.map(x=>x.role),'新娘|伴郎|第一任妻子|新郎的母亲|珠宝商|摄影师');
-aligned(Wedding.cast.map(x=>x.secret),'尚未解除的婚姻|用抽奖作弊的把柄勒索主持人|诈死骗保|伪造监护令|两枚假婚戒|一张卖了两次的葬礼照片');
+aligned(Wedding.cast.map(x=>x.secret),'尚未解除的婚姻|截留银行信件并隐瞒婚姻|诈死骗保|伪造监护令|两枚假婚戒|一张卖了两次的葬礼照片');
 aligned(Wedding.cast.map(x=>x.name.replace('Lady ','').split(' ')[0]),'薇奥莱特|基特|莱诺拉|阿加莎|本尼迪克特|达莉亚');
 aligned(Wedding.rooms.flatMap(r=>[r.name,...r.objects]),'新娘套房|捧花|头纱盒|梳妆台|圣器室|赞美诗集|长袍|讲台|悼念室|帽针|花圈|宾客簿|家族长椅|跪垫|祈祷书|手袋|工坊|放大镜|戒枕|工作台|暗房|晾片架|照相机|显影盘|钟楼|钟绳|石台|工具箱|回廊|礼品桌|衣架|贺卡篮|圣坛区|祭坛|烛台|玫瑰拱门');
 pairs(`
@@ -595,6 +604,7 @@ Everyone will see this copy. Private edits stay private.|所有人都能看到�
 Publish theory|公开推测
 Delete this private note?|删除这条私人笔记？
 `);
+for(const [en,cn] of Chapel.words)words.set(en,cn);
 for(const [en,cn] of Aurelia.words)words.set(en,cn);
 for(const [en,cn] of Victor.words)words.set(en,cn);
 for(const [en,cn] of [...words]){

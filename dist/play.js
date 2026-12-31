@@ -168,9 +168,10 @@ function boardAction(n,next){
 const phases=['First search','Group discussion','Second search','Final confrontation','Secret ballot'];
 function board(){
  const v=E.view(g.s,g.player),n=g.phase-10,searching=n===0||n===2;
- const available=[...(searching?['Search']:[]),...(n?['Statements']:[]),...(g.suspicion?['Suspicion']:[]),'Evidence','Connections','Dossier'];
+ const available=[...(searching?['Search']:[]),...(n?['Statements']:[]),...(g.suspicion?['Suspicion']:[]),...(g.s.case.chapel&&n?['Funeral']:[]),'Evidence','Connections','Dossier'];
  if(!available.includes(tab))tab=available[0];
- const content=tab==='Suspicion'?suspicionReport():tab==='Search'?investigation(v):tab==='Dossier'?dossier():tab==='Statements'?hearing(v):tab==='Connections'?WebBoard.sheet():notebook(v);
+ const archive=g.s.case.chapel&&n&&n<4&&['Statements','Suspicion'].includes(tab)?'<div class="archiveNote">'+btn('The empty coffin','tab:Funeral','compact')+authored(n===1?'Three funeral records have arrived.':g.s.actors[g.player].funeral?'Your theory is sealed.':'Six records available. Submit a private theory before the final ballot. No actions needed.',n===1?'三份葬礼档案已送达。':g.s.actors[g.player].funeral?'你的推理已密封。':'六份档案已到齐。终局投票前可提交个人推理，不消耗行动。')+'</div>':'';
+ const content=archive+(tab==='Funeral'?funeralFile():tab==='Suspicion'?suspicionReport():tab==='Search'?investigation(v):tab==='Dossier'?dossier():tab==='Statements'?hearing(v):tab==='Connections'?WebBoard.sheet():notebook(v));
  const remaining=Round.left(g),log=visibleLog(),news=log.at(-1);
  const next=g.online?'Ready':g.turn+1<g.humans.length?'End turn':n===3?'Open ballot':phases[n+1];
  draw('<header><div class="row between"><small>'+v.identity.name+' · '+phases[n]+' · '+difficulty+'</small>'+(g.online?tableControls():btn('Save & exit','home','compact'))+'</div><div class="row tabs">'+join(available.map(t=>btn(t+(t==='Evidence'?' ('+v.evidence.length+')':''),'tab:'+t,t===tab?'on compact':'compact')))+btn('Quick file','pocket','compact')+btn('Rules','help','compact')+'</div></header><div class="pane">'+content+'</div><footer><div class="news">'+(news?btn(credit(news),'tab:Evidence','newslink'):'<span class="muted">Shared clues will appear here.</span>')+'</div><div class="row between"><strong>'+(searching?remaining+' / '+Round.limits[g.phase]+' searches left':g.online?readyCount():'Turn '+(g.turn+1)+' of '+g.humans.length)+'</strong>'+boardAction(n,next)+'</div></footer>','board play')
@@ -234,6 +235,7 @@ document.addEventListener('click',event=>{
  case 'ready':g.curtain=false;break;
  case 'skip':g.phase=9;g.curtain=g.humans.length>1;break;
  case 'next':if(g.phase===9)return nextTurn();g.phase++;g.curtain=g.phase===9&&g.humans.length>1;break;
+ case 'funeral':{const answers=funeralAnswers();if(!answers)return;Chapel.submit(g,g.player,answers);break}
  case 'tab':if(b==='Connections')WebBoard.enter();tab=b;break;
  case 'room':E.act(g.s,g.player,{type:'move',room:b});g.last=[];g.empty=false;break;
  case 'object':Round.search(g,g.s.actors[g.player].room,b);g.empty=!g.last.length;break;

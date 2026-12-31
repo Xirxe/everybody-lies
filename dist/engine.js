@@ -26,7 +26,7 @@ if(!SeasonData.order.includes(level))throw Error("Unknown difficulty");
 const victim=pack?pack.victim:stage?"Laurent":"Victor";
 seed=String(seed);const r=rng(seed),pick=a=>a[Math.floor(r()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const culprit=pick(ids), order=shuffle(ids), deathRoom=pack?site[pack.scene]:stage?"Main stage":pick(["Owner’s study","Dining room","Conservatory"]), incident=pick(["a fatal confrontation","a deliberate fatal attack","a fatal struggle"]);
-const book=stage&&!pack?(typeof module==='object'?require('./aurelia'):Aurelia):episode==='hotel'&&!pack?(typeof module==='object'?require('./victor'):Victor):null;
+const book=episode==='wedding'?(typeof module==='object'?require('./chapel'):Chapel):stage&&!pack?(typeof module==='object'?require('./aurelia'):Aurelia):episode==='hotel'&&!pack?(typeof module==='object'?require('./victor'):Victor):null;
 const scenario=book?.cast(seed,rng);
 const secrets=Object.fromEntries(suspects.map((p,i)=>[p.id,scenario?.variants?p.secrets[scenario.variants[i]]:pick(p.secrets)]));
 const relationships=[],events=[],evidence=[],witnesses=[];const codeMap=Object.fromEntries(shuffle(ids).map((id,i)=>[id,["RAVEN","IVY","MOON","LARK","ONYX","ASH"][i]]));

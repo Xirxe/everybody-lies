@@ -72,7 +72,7 @@ async function callRoom(op,arg,extra={}){
   if(!seat||table&&data.rev<table.rev)return;
   if(!interval||!table){clearInterval(interval);interval=setInterval(()=>{if(seat)callRoom('poll')},2200)}
   const changed=epoch!==data.epoch,scroll=document.querySelector('.pane')?.scrollTop||0;
-  const inputs=['words','claim','claimTime'].map(id=>[id,$(id)?.value]);
+  const inputs=['words','claim','claimTime','past0','past1','past2'].map(id=>[id,$(id)?.value]);
   const focus=document.activeElement?.id,range=focus==='words'?[$('words').selectionStart,$('words').selectionEnd]:null;
   const writing=$('words')?.closest('details')?.open;
   if(data.pack){registerPack("custom",data.pack,false);episodeMode("custom",data.level)}if(!table){WebBoard.reset();episodeMode(data.episode,data.level);picked=[]}table=data;
@@ -135,6 +135,7 @@ function onlineAction(a,b){
  case 'netready':if(Round.left(g))popup(title('Finish searching?',Round.left(g)+' searches left')+'<p>Unused searches expire when you mark yourself ready.</p>'+gold('Finish search','netfinish'));else return send('ready');break;
  case 'netfinish':modal.close();return send('ready');
  case 'seal':modal.close();return send('ready',b);
+ case 'funeral':{const answers=funeralAnswers();if(answers)send('funeral',answers);break}
  case 'vote':return send('ready',b);
  default:return false
  }

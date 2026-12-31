@@ -23,7 +23,8 @@ const Ties=(()=>{
    c.dossiers[b].contacts.push({id:a,stance:loyal?'Ally':'Leverage',reason:loyal?'They trusted me. I intend to protect them unless they turn on me.':'Their confession buys me a bargaining chip. I will use it if cornered.',secret:c.dossiers[a].secret});
   }
   if(c.episode==='wedding')for(const [a,b,type,label,first,second] of [
-   ['eleanor','julian','Romance','Still married','Kit was supposed to end our marriage. He can ruin the wedding.','Violet thinks I signed the papers. I need her to keep believing it.'],
+   ['eleanor','julian','Romance','Still married','Kit was supposed to end our marriage. He can ruin the wedding.','Violet knows I never filed. She must not find out about the bank.'],
+   ['finch','hugo','Family','Alice’s guardianship','Agatha raised my daughter. I want Alice back.','Lenora wants Alice back. The court order cannot withstand scrutiny.'],
    ['finch','arthur','Alliance','Old friends','I trust my oldest friend to protect my daughter’s privacy.','I sold the photograph. If Lenora finds out, I lose my oldest friend.']
   ]){
    c.dossiers[a].contacts.push({id:b,type,label,stance:'Attachment',reason:first});
@@ -76,6 +77,8 @@ const Ties=(()=>{
   const list=[],add=(a,b,type,label,more={})=>list.push({a,b,type,label,...more});
   for(const link of guests(g.s.case.episode,E.ids))add(...link);
   const visible=truth?g.s.case.evidence:v.evidence.filter(e=>mine||v.publicEvidence.includes(e.id));
+  if(g.s.case.chapel&&g.phase>=12)add('finch','arthur','Alliance','Funeral photograph');
+  if(g.s.case.chapel&&visible.some(e=>e.title==='Marriage certificate'||e.title==='Intercepted bank letter'))add('eleanor','julian','Romance','Still married');
   for(const e of visible){
    const [a,b]=e.related||[];
    if(e.kind==='Secret')add(a,b,'Alliance',e.thread?.title||'Private correspondence',{proof:e,owner:a});

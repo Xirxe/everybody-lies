@@ -242,3 +242,8 @@ dialog .reaction .face{animation:appear .24s ease-out}
 .ending h3{color:#862932;margin:0 0 .5em;font: bold 1.35rem Georgia,serif}
 .ending p{max-width:72ch;margin:.65em auto;color:inherit;font:1.08rem/1.52 Georgia,serif}
 .ending p:last-child{border-top:1px solid #a28461;padding-top:.65em;font-style:italic}
+.archiveNote{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;border-left:3px solid #d9b97d;background:#2e1827;padding:.6rem;margin:.35rem 0 .9rem}
+.archive{max-width:54rem;margin:auto;padding-bottom:1rem}
+.archive label,.archive select{display:block;width:100%;max-width:100%;margin:.6rem 0}
+.archive select{font-size:1rem}
+.archive .tile b{color:#f5d499}

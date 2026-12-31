@@ -24,6 +24,8 @@ function build(c,ctx){
  const hard=order.indexOf(level),killer=c.culprit,others=mix(ids.filter(x=>x!==killer));
  const crime=c.events.find(e=>e.slot===3&&e.actors.includes('victor'));
  const {book,scenario}=ctx;
+ const chapel=ctx.episode==='wedding';
+ if(chapel)c.chapel=true;
  if(scenario){
   const [title,hint,speech,reason]=scenario.act;
   const [scene,description,reconstruction]=scenario.scene||book.sceneFor(c.deathRoom);
@@ -38,6 +40,7 @@ function build(c,ctx){
   }
   c.midnight={title,speech};
   c.incident=scene;
+  if(chapel)c.finalAct=scenario.scene[3];
   crime.description=name(killer)+' · '+scene;
   for(const dossier of Object.values(c.dossiers))dossier.midnight={scene,description,hint};
   const d=c.dossiers[killer];
@@ -57,15 +60,19 @@ function build(c,ctx){
  }
  const list=xs=>xs.map(name).join(', ');
  c.routes=[];c.plots=[];
+ if(chapel)for(const e of c.evidence){
+  const [title,text]=book.papers[ids.indexOf(e.related[0])];
+  e.title=title;e.description=text+' · '+e.description;
+ }
  // Each of two independent trails uses an observation, a roster, and optional corrections.
  for(let path=0;path<2;path++){
   const [decoy,x,y,z,w]=mix(others);
   const group=mix([killer,x,y]),second=mix([killer,z,w]);
   const prop=!path&&scenario?.prop;
-  const notes=!path&&!stage&&book?.trail(c.deathRoom);
+  const notes=!path&&!stage&&!chapel&&book?.trail(c.deathRoom);
   const [a,b,d]=mix(prop?prop[0]:notes?['crimson','indigo','ivory']:wedding?(path?['pearl','jet','coral']:['crimson','indigo','ivory']):path?stage?['pearl','jet','coral']:['cedar','rose','mint']:stage?['crimson','indigo','ivory']:['8:10','8:20','8:40']);
   const values=[a,b,d],zone=path?'trace':'sighting';
-  const how=prop?(a==='low'||a==='middle'||a==='high'?'bell':'glove'):notes?(c.deathRoom==='Dining room'?'tray':'cuff'):wedding?(path?'pin':'ribbon'):stage?(path?'bead':'cape'):(path?'scent':'clock');
+  const how=prop&&chapel?scenario.how:prop?(a==='low'||a==='middle'||a==='high'?'bell':'glove'):notes?(c.deathRoom==='Dining room'?'tray':'cuff'):wedding?(path?'pin':'ribbon'):stage?(path?'bead':'cape'):(path?'scent':'clock');
   const preferred=ctx.pack?[path?ctx.pack.rooms[7].name:c.deathRoom]:stage?(path?['Wardrobe','Green room']:['Main stage','Backstage']):(path?['Lounge','Dining room']:[c.deathRoom,'Lobby']);
   const mark=wedding?(path?'a gold clasp':'a silver hem'):path?(stage?'a gold clasp':'a square seal'):(stage?'a silver hem':'a blue stamp');
   const labels=prop?prop.slice(1,5):notes|| (wedding?(path?['A loose stone','Lapel pin ledger','Clasp imprint','The jeweller’s amendment']:['A knot in the veil','Ribbon orders','A scrap of trim','The bridesmaid’s note']):stage?(path?['A broken thread','Mask fittings','Clasp imprint','Emergency repairs']:['A flash of velvet','Costume assignments','A scrap of trim','The quick change']):(path?['Perfumed blotter','Stationery order','Wax impression','A packing error']:['The wrong hour','Timed portraits','A blue impression','Clockmaker’s bill']));
@@ -90,7 +97,8 @@ function build(c,ctx){
   const required=['observation','list',...(twist?['correction']:[]),...(standard?['detail']:[])];
   const make=(n,part,desc,data)=>place(labels[n],desc,'Trail',{zone,part,required,how,...data},preferred);
   if(prop){
-   const text=book.trail(prop,make,a,b,mix(pairs),second,list,twist,standard,name(killer));
+   const composer=typeof module==='object'?require('./aurelia'):Aurelia;
+   const text=composer.trail(prop,make,a,b,mix(pairs),second,list,twist,standard,name(killer));
    c.routes.push({zone,title:labels[0],text});
   }else if(notes){
    const text=book.compose(notes,make,a,b,mix(pairs),second,list,twist,standard,name(killer));
@@ -112,7 +120,7 @@ function build(c,ctx){
   }
  }
  // Each plot connects two consecutive confidential meetings with the intermediary at both.
- const chain=c.relationships,plots=scenario?scenario.plots:mix(wedding?ctx.weddingPlots:types);
+ const chain=c.relationships,plots=scenario?.plots||mix(wedding?ctx.weddingPlots:types);
  for(let i=0;i<Math.min(hard+1,2);i++){
   const [title,...roles]=plots[i],start=i*3,people=[chain[start].a,chain[start].b,chain[(start+1)%6].b];
   const plot=people.map((id,j)=>name(id)+' '+roles[j]+'.');
@@ -128,7 +136,7 @@ function build(c,ctx){
   for(let j=0;j<2;j++){
    const e=c.evidence[start+j];
    e.thread={title,step:j,parts:plot.slice(j,j+2)};
-   e.description+=' '+plot[j]+' '+plot[j+1];chain[start+j].description+=' '+plot[j]+' '+plot[j+1]
+   e.description+=(chapel?' · ':' ')+plot[j]+' '+plot[j+1];chain[start+j].description+=' '+plot[j]+' '+plot[j+1]
   }
  }
  // Several credible threats prevent the motive document from functioning as a confession.
@@ -140,6 +148,7 @@ function build(c,ctx){
   const event=c.events.find(e=>e.slot===3&&e.actors.includes(id));
   place('Time-stamped photograph',wedding?'A rehearsal photo taken at 9:30 PM shows '+name(id)+' here — '+event.room+'.':'At 9:30 PM the mirror in the '+event.room+' caught '+name(id)+' in the frame.','Alibi',null,[event.room],event.id,[id]).facts.push({type:'location',slot:3,subject:id,room:event.room})
  }
+ if(chapel)place(book.paper,c.midnight.speech,'Story',null,['Vestry','Family pew'],c.events[0].id);
  if(wedding)place('A tiny tooth mark','Ink spits a plated band into the collection plate. The engraving reads V + S. A counterfeit ring proves a fraud, not a murder.','Flavor',null,[],c.events[0].id);
  else if(scenario)place(book.paper,c.midnight.speech,'Story',null,stage?['Director’s office','Private box']:['Owner’s study','Lobby'],c.events[0].id);
  else place('A curious photograph','A raven in a waistcoat. On the reverse, a date forty years ago and a small black paw print.','Flavor',null,[],c.events[0].id);

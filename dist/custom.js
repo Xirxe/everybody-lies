@@ -9,7 +9,7 @@ function registerPack(key,p,visible=true){
  Object.defineProperty(episodes,key,{value:{title:p.title,place:p.place,victim:p.victim,line:p.line,stars:'✦',focus:episodes[p.base]?.focus||"Wedding ribbons & lapel pins"},enumerable:visible,configurable:true})
 }
 registerPack('wedding',Wedding);
-Object.assign(episodes.wedding,{stars:'★★★',focus:'Wedding ribbons & lapel pins'});
+Object.assign(episodes.wedding,{stars:'★★★',focus:'The funeral & the fatal rehearsal'});
 Object.assign(settings.wedding,{victim:30,caption:'Midnight vows · 1936',icons:['mirror','desk','flower','seat','key','mirror','bell','flower','curtain']});
 for(const [key,p] of Object.entries(Packs.library()))registerPack(key,p);
 function customLine(i){
@@ -17,8 +17,8 @@ function customLine(i){
  if(episode==='wedding'){
   if(x)return [x.role,x.name,authored('“'+x.quip+'”','“'+x.quipZh+'”'),p.place];
   return [
-   ['Midnight vows · 1936',p.place,authored(p.line,p.lineZh),authored('The organist is still playing the entrance march. Nobody has the heart to stop him.','管风琴师还在弹入场曲。谁也不忍心叫他停下。')],
-   ['Edgar · Master of ceremonies','The officiant',authored('“I asked if anyone had an objection. I had expected a show of hands.”','“我问有没有人反对。我本以为大家会举手。”'),authored('Six guests wore ribbons and jewelled pins. The groom tore a piece from each as he fought back.','六位来宾都戴着腕带和宝石胸针。新郎反抗时从凶手身上各扯下了一部分。')],
+   ['Midnight vows · 1936',p.place,authored(p.line,p.lineZh),authored('Alice, the groom’s little girl, is safe with her governess. The organist is still playing the entrance march.','新郎的小女儿爱丽丝由家庭教师照看，平安无事。管风琴师还在弹入场曲。')],
+   ['Edgar · Master of ceremonies','The officiant',authored('Edgar asked if anyone knew of an impediment. “Yes,” said Lenora. “Yes,” said Kit. “Oh, for God’s sake,” said Violet.','埃德加问有谁反对这门婚事。“我。”莱诺拉说。“我。”基特说。“老天爷啊。”薇奥莱特说。'),authored('“One at a time, please. I have only the one pen.”','“请一个一个来。我只有一支笔。”')],
    ['Ink · Assistant detective','The ring bearer',authored('The cushion is empty. Ink rattles when she walks.','戒枕空空如也。墨墨走起路来叮当响。'),authored('“Please search the chapel,” says Edgar. “I shall search the cat.”','“请各位搜查礼拜堂，”埃德加说，“猫交给我。”')]
   ][i]
  }
